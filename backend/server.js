@@ -47,34 +47,65 @@ app.use('/api/*', (req, res) => {
 });
 
 // ==================== 2. PROTEKSI FILE SENSITIF ====================
-app.use(['/backend', '/.env', '/.gitignore', '/AGENTS.md'], (req, res) => {
+app.use(['/backend', '/api/index.js', '/.env', '/.gitignore', '/AGENTS.md', '/vercel.json', '/package.json'], (req, res) => {
     res.status(404).send('Not found');
 });
 
-// ==================== 3. STATIC FILE SERVING ====================
-// Sajikan folder admin di /admin (http://localhost:5000/admin/)
-app.use('/admin', express.static(adminDir));
+// ==================== 3. CLEAN URL & STATIC FILE SERVING ====================
+// Redirect legacy .html & /public/* URLs ke Clean URL
+app.get(['/index.html', '/public', '/public/', '/public/index.html'], (req, res) => {
+    res.redirect(301, '/');
+});
+
+app.get(['/login.html', '/public/login.html', '/public/login'], (req, res) => {
+    res.redirect(301, '/login');
+});
+
+app.get(['/register.html', '/public/register.html', '/public/register'], (req, res) => {
+    res.redirect(301, '/register');
+});
+
+app.get(['/profile.html', '/public/profile.html', '/public/profile'], (req, res) => {
+    res.redirect(301, '/profile');
+});
+
+app.get('/admin/index.html', (req, res) => {
+    res.redirect(301, '/admin');
+});
+
+// Sajikan folder admin di /admin tanpa trailing slash redirect
+app.get('/admin', (req, res) => {
+    if (req.path === '/admin/') {
+        return res.redirect(301, '/admin');
+    }
+    res.sendFile(path.join(adminDir, 'index.html'));
+});
+app.use('/admin', express.static(adminDir, { index: false, redirect: false }));
 
 // Sajikan folder public/images di /images
 app.use('/images', express.static(imagesDir));
 
-// Sajikan folder public di / (http://localhost:5000/ -> public/index.html & /images/*)
-app.use(express.static(publicDir));
+// Sajikan folder public di / dengan dukungan Clean URL (.html otomatis)
+app.use(express.static(publicDir, { extensions: ['html'], redirect: false }));
 
-// Sajikan public/images juga di root agar halaman legacy (halaman produk *.html) tetap bisa memuat gambar
+// Sajikan public/images juga di root agar halaman legacy tetap bisa memuat gambar
 app.use(express.static(imagesDir));
 
-// Sajikan root proyek agar halaman detail produk di root dan /public/... tetap dapat diakses
-app.use(express.static(rootDir, { dotfiles: 'ignore' }));
+// Sajikan root proyek untuk halaman detail produk legacy jika masih diakses
+app.use(express.static(rootDir, { dotfiles: 'ignore', index: false }));
 
 // Root entry point
 app.get('/', (req, res) => {
     res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-app.listen(PORT, () => {
-    console.log(`Five Mart Server berjalan di http://localhost:${PORT}`);
-    console.log(`- Storefront : http://localhost:${PORT}/`);
-    console.log(`- Admin/Kasir: http://localhost:${PORT}/admin/`);
-    console.log(`- Health API : http://localhost:${PORT}/api/health`);
-});
+if (require.main === module && !process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`Five Mart Server berjalan di http://localhost:${PORT}`);
+        console.log(`- Storefront : http://localhost:${PORT}/`);
+        console.log(`- Admin/Kasir: http://localhost:${PORT}/admin`);
+        console.log(`- Health API : http://localhost:${PORT}/api/health`);
+    });
+}
+
+module.exports = app;

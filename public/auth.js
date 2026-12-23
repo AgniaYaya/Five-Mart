@@ -1,9 +1,10 @@
 // ==================== AUTH & PROFILE STANDALONE LOGIC (PEMBELI ONLY) ====================
 
 const API_BASE_URL =
-    window.location.protocol.startsWith('http') && window.location.port === '5000'
-        ? '/api'
-        : 'http://localhost:5000/api';
+    window.location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].includes(window.location.hostname) && ['5500', '5501', '8080'].includes(window.location.port))
+        ? 'http://localhost:5000/api'
+        : '/api';
 
 const STORAGE_KEYS = {
     token: 'fivemart_token',
@@ -143,9 +144,9 @@ async function handleStandaloneLogin(event) {
         showAuthToast(`Selamat datang, ${data.user.name}!`, 'Login Berhasil');
         setTimeout(() => {
             if (['admin', 'kasir'].includes(data.user.role)) {
-                window.location.href = '../admin/index.html#dashboard';
+                window.location.href = '/admin#dashboard';
             } else {
-                window.location.href = 'profile.html';
+                window.location.href = '/profile';
             }
         }, 450);
     } catch (err) {
@@ -191,7 +192,7 @@ async function handleRegisterPembeli(event) {
         saveSession(data.token, data.user);
         showAuthToast('Akun Pembeli berhasil dibuat!', 'Selamat Datang');
         setTimeout(() => {
-            window.location.href = 'profile.html';
+            window.location.href = '/profile';
         }, 500);
     } catch (err) {
         showAuthError(err.message || 'Gagal membuat akun.');
@@ -208,13 +209,13 @@ async function handleRegisterPembeli(event) {
 function handleStandaloneLogout() {
     localStorage.removeItem(STORAGE_KEYS.token);
     localStorage.removeItem(STORAGE_KEYS.session);
-    window.location.href = 'index.html';
+    window.location.href = '/';
 }
 
 async function initProfilePage() {
     const user = loadSession();
     if (!user) {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return;
     }
 
@@ -820,20 +821,20 @@ function renderProfilePanel(isLoading = false) {
                         <h2 class="text-base font-bold text-brand-darkblue">Panel Kontrol ${escapeHtml(getRoleLabel(currentUser.role))}</h2>
                         <p class="text-xs text-gray-400">Akses cepat ke operasional &amp; manajemen toko Five Mart</p>
                     </div>
-                    <a href="../admin/index.html#dashboard" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+                    <a href="/admin#dashboard" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-chart-line"></i> Buka Dashboard
                     </a>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <a href="../admin/index.html#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
+                    <a href="/admin#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
                         <div class="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center mb-3 shadow-sm">
                             <i class="fa-solid fa-boxes-stacked"></i>
                         </div>
                         <p class="text-sm font-bold text-brand-darkblue group-hover:text-brand-blue">Produk &amp; Stok</p>
                         <p class="text-xs text-gray-500 mt-1">${isAdmin ? 'Tambah, ubah harga, dan pantau stok katalog.' : 'Pantau ketersediaan stok barang toko.'}</p>
                     </a>
-                    <a href="../admin/index.html#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
+                    <a href="/admin#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
                         <div class="w-10 h-10 rounded-xl bg-brand-yellow text-brand-darkblue flex items-center justify-center mb-3 shadow-sm">
                             <i class="fa-solid fa-cash-register"></i>
                         </div>
@@ -875,7 +876,7 @@ function renderProfilePanel(isLoading = false) {
                     <h2 class="text-base font-bold text-brand-darkblue">Riwayat Pesanan Saya</h2>
                     <p class="text-xs text-gray-400">Daftar belanja Anda di Five Mart</p>
                 </div>
-                <a href="index.html#produk-rekomendasi" class="text-xs font-bold text-brand-blue hover:underline">Belanja Lagi &rarr;</a>
+                <a href="/#produk-rekomendasi" class="text-xs font-bold text-brand-blue hover:underline">Belanja Lagi &rarr;</a>
             </div>
 
             ${profileOrders.length === 0 ? `
@@ -885,7 +886,7 @@ function renderProfilePanel(isLoading = false) {
                     </div>
                     <p class="text-sm font-semibold text-brand-darkblue mb-1">Belum Ada Pesanan</p>
                     <p class="text-xs text-gray-400 mb-4">Yuk mulai belanja produk kebutuhan harian Anda!</p>
-                    <a href="index.html" class="inline-block bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">Jelajahi Produk</a>
+                    <a href="/" class="inline-block bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">Jelajahi Produk</a>
                 </div>
             ` : `
                 <div class="space-y-3">
@@ -954,7 +955,7 @@ function renderProfilePanel(isLoading = false) {
                                                 <i class="fa-solid fa-star text-amber-400"></i> Sudah Diulas
                                             </span>
                                         ` : nextReviewSlug ? `
-                                            <a href="index.html#product/${encodeURIComponent(nextReviewSlug)}" class="px-3.5 py-1.5 rounded-xl bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold transition">Tulis Ulasan Produk &rarr;</a>
+                                            <a href="/#product/${encodeURIComponent(nextReviewSlug)}" class="px-3.5 py-1.5 rounded-xl bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold transition">Tulis Ulasan Produk &rarr;</a>
                                         ` : ''}
                                     </div>
                                 </div>

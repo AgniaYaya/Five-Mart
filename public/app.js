@@ -1,9 +1,10 @@
 // ==================== KONFIGURASI API NODE.JS ====================
 
 const API_BASE_URL =
-    window.location.protocol.startsWith('http') && window.location.port === '5000'
-        ? '/api'
-        : 'http://localhost:5000/api';
+    window.location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].includes(window.location.hostname) && ['5500', '5501', '8080'].includes(window.location.port))
+        ? 'http://localhost:5000/api'
+        : '/api';
 
 const STORAGE_KEYS = {
     cart: 'fivemart_cart',
@@ -319,11 +320,11 @@ function renderProfileDropdown() {
 
             <div class="p-4 space-y-3.5">
                 <div class="grid grid-cols-2 gap-2">
-                    <a href="login.html" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <a href="/login" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
                         <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
                         <span>Masuk</span>
                     </a>
-                    <a href="register.html" class="bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <a href="/register" class="bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
                         <i class="fa-solid fa-user-plus text-[11px]"></i>
                         <span>Daftar</span>
                     </a>
@@ -346,7 +347,7 @@ function renderProfileDropdown() {
                     </button>
                 </div>
 
-                <a href="login.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
+                <a href="/login" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
                         <i class="fa-solid fa-receipt text-brand-blue"></i>
                         <span>Pesanan Saya</span>
@@ -397,7 +398,7 @@ function renderProfileDropdown() {
 
             <div class="space-y-1 text-xs font-semibold text-gray-700">
                 ${isStaff ? `
-                    <a href="../admin/index.html#dashboard" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
+                    <a href="/admin#dashboard" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
                         <span class="flex items-center gap-2.5">
                             <i class="fa-solid fa-chart-line w-4 text-center text-brand-blue"></i>
                             <span>Dashboard Admin / Kasir</span>
@@ -405,7 +406,7 @@ function renderProfileDropdown() {
                         <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                     </a>
                 ` : `
-                    <a href="profile.html#orders" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
+                    <a href="/profile#orders" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
                         <span class="flex items-center gap-2.5">
                             <i class="fa-solid fa-receipt w-4 text-center text-brand-blue"></i>
                             <span>Pesanan Saya</span>
@@ -416,7 +417,7 @@ function renderProfileDropdown() {
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-100">
-                <a href="profile.html" class="bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                <a href="/profile" class="bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
                     <i class="fa-regular fa-id-card text-[11px]"></i>
                     <span>Profil</span>
                 </a>
@@ -955,7 +956,7 @@ function renderProductGrid() {
                         ${savingsChipHtml}
                     </div>
                     ${staffMode ? `
-                    <a href="../admin/index.html#dashboard/products" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 px-3 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm text-xs sm:text-sm">
+                    <a href="/admin#dashboard/products" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 px-3 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm text-xs sm:text-sm">
                         <i class="fa-solid fa-sliders"></i>
                         <span>Kelola di Dashboard</span>
                     </a>` : `
@@ -1160,7 +1161,7 @@ function renderProductDetail(product) {
         if (staffMode) {
             addBtn.disabled = false;
             addBtn.innerHTML = '<i class="fa-solid fa-sliders text-lg"></i> Kelola Produk di Dashboard';
-            addBtn.onclick = () => { window.location.href = '../admin/index.html#dashboard/products'; };
+            addBtn.onclick = () => { window.location.href = '/admin#dashboard/products'; };
         } else {
             addBtn.disabled = outOfStock;
             addBtn.innerHTML = '<i class="fa-solid fa-cart-plus text-lg"></i> Masukkan Keranjang';

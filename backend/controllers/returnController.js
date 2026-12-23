@@ -1,8 +1,10 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const supabase = require('../config/supabase');
 
 const RETURNS_FILE = path.join(__dirname, '../data/returns.json');
+const TMP_RETURNS_FILE = path.join(os.tmpdir(), 'fivemart-returns.json');
 const ALLOWED_RETURN_STATUSES = [
     'Menunggu Konfirmasi',
     'Disetujui',
@@ -23,8 +25,11 @@ function isMissingReturnsTableError(err) {
 
 function readLocalReturns() {
     try {
-        if (!fs.existsSync(RETURNS_FILE)) return [];
-        const raw = fs.readFileSync(RETURNS_FILE, 'utf8');
+        const sourceFile = process.env.VERCEL && fs.existsSync(TMP_RETURNS_FILE)
+            ? TMP_RETURNS_FILE
+            : RETURNS_FILE;
+        if (!fs.existsSync(sourceFile)) return [];
+        const raw = fs.readFileSync(sourceFile, 'utf8');
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
     } catch (err) {
@@ -33,11 +38,12 @@ function readLocalReturns() {
 }
 
 function writeLocalReturns(list) {
-    const dir = path.dirname(RETURNS_FILE);
+    const targetFile = process.env.VERCEL ? TMP_RETURNS_FILE : RETURNS_FILE;
+    const dir = path.dirname(targetFile);
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(RETURNS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    fs.writeFileSync(targetFile, JSON.stringify(list, null, 2), 'utf8');
 }
 
 function formatReturnRecord(r) {

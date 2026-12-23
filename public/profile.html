@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Ctext x='32' y='47' font-family='Poppins,Arial,sans-serif' font-size='42' font-weight='800' text-anchor='middle' fill='%23FACC15'%3E5%3C/text%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="theme.js"></script>
+    <script src="/theme.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -51,7 +51,7 @@
     <!-- Header (Glassmorphism matching Beranda) -->
     <header class="glass-navbar sticky top-0 z-40 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="index.html" class="flex items-center gap-2">
+            <a href="/" class="flex items-center gap-2">
                 <div class="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
                     <span class="text-brand-yellow font-extrabold text-xl -rotate-3">5</span>
                 </div>
@@ -62,7 +62,7 @@
                 <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-9 h-9 rounded-full bg-gray-100 hover:bg-brand-lightblue text-gray-600 hover:text-brand-blue flex items-center justify-center transition active:scale-95" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
                     <i class="fa-solid fa-moon text-sm"></i>
                 </button>
-                <a href="index.html" class="px-4 py-2 rounded-full bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <a href="/" class="px-4 py-2 rounded-full bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-store"></i> Kembali ke Toko
                 </a>
                 <button type="button" onclick="handleStandaloneLogout()" class="px-4 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
@@ -77,7 +77,7 @@
         <!-- Profile Header Banner -->
         <div class="bg-gradient-to-r from-brand-blue to-brand-darkblue rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
             <div class="absolute right-6 -bottom-4 opacity-25 pointer-events-none hidden sm:block">
-                <img src="images/maskot five mart rmvbg.png" alt="Maskot Five Mart" class="w-36 object-contain">
+                <img src="/images/maskot five mart rmvbg.png" alt="Maskot Five Mart" class="w-36 object-contain">
             </div>
 
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
@@ -103,7 +103,7 @@
                     </div>
                 </div>
 
-                <a id="profile-dashboard-btn" href="../admin/index.html#dashboard" class="hidden bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md transition active:scale-95 items-center gap-2 w-fit">
+                <a id="profile-dashboard-btn" href="/admin#dashboard" class="hidden bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md transition active:scale-95 items-center gap-2 w-fit">
                     <i class="fa-solid fa-chart-line"></i> Buka Dashboard Admin
                 </a>
             </div>
@@ -241,6 +241,6 @@
         </div>
     </div>
 
-    <script src="auth.js"></script>
+    <script src="/auth.js"></script>
 </body>
 </html>

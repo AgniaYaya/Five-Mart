@@ -1,9 +1,10 @@
 // ==================== KONFIGURASI API NODE.JS & RBAC ====================
 
 const API_BASE_URL =
-    window.location.protocol.startsWith('http') && window.location.port === '5000'
-        ? '/api'
-        : 'http://localhost:5000/api';
+    window.location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].includes(window.location.hostname) && ['5500', '5501', '8080'].includes(window.location.port))
+        ? 'http://localhost:5000/api'
+        : '/api';
 
 const STORAGE_KEYS = {
     token: 'fivemart_token',
@@ -215,12 +216,14 @@ function findProduct(idOrName) {
     return PRODUCTS_CATALOG.find(p => p.id === idOrName || p.db_id === idOrName || p.name === idOrName);
 }
 
-// Resolve image path relative to root admin/ -> ../public/images/
+// Resolve image path to /images/ (works on both Express & Vercel clean URLs)
 function resolveAdminImage(imagePath) {
-    if (!imagePath) return '../public/images/maskot five mart rmvbg.png';
-    if (imagePath.startsWith('../public/')) return imagePath;
-    if (imagePath.startsWith('images/')) return `../public/${imagePath}`;
-    return `../public/images/${imagePath}`;
+    if (!imagePath) return '/images/maskot five mart rmvbg.png';
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('data:')) return imagePath;
+    if (imagePath.startsWith('../public/images/')) return imagePath.replace('../public', '');
+    if (imagePath.startsWith('/images/')) return imagePath;
+    if (imagePath.startsWith('images/')) return `/${imagePath}`;
+    return `/images/${imagePath}`;
 }
 
 function formatRupiah(number) {
@@ -361,7 +364,7 @@ async function performLogin(username, password) {
         if (data.user.role === 'user') {
             showToast(`Selamat datang, ${data.user.name}! Mengalihkan ke toko...`, 'Login Berhasil');
             setTimeout(() => {
-                window.location.href = '../public/index.html';
+                window.location.href = '/';
             }, 600);
             return;
         }
@@ -417,7 +420,7 @@ async function handleRegisterSubmit(event) {
         saveStorage(STORAGE_KEYS.session, data.user);
         showToast('Akun berhasil dibuat! Mengalihkan ke toko...', 'Registrasi Berhasil');
         setTimeout(() => {
-            window.location.href = '../public/index.html';
+            window.location.href = '/';
         }, 700);
     } catch (err) {
         if (errorBox && errorText) {
@@ -554,7 +557,7 @@ function renderDashboardNavigation(perm) {
         };
 
         const storeShortcutBtn = `
-            <a href="../public/index.html" aria-label="Buka Toko" class="group relative w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-brand-blue hover:bg-brand-lightblue transition active:scale-95">
+            <a href="/" aria-label="Buka Toko" class="group relative w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-brand-blue hover:bg-brand-lightblue transition active:scale-95">
                 <i class="fa-solid fa-store text-sm"></i>
                 ${tooltipBadge('Lihat Toko')}
             </a>
@@ -1570,7 +1573,7 @@ function renderDashPosHTML() {
                         </div>
                     ` : posPaymentMethod === 'QRIS' ? `
                         <div class="p-3 rounded-2xl bg-brand-lightblue/70 border border-blue-200 flex items-center gap-3">
-                            <img src="../public/images/qris-fivemart.jpg" alt="QRIS Five Mart" class="w-16 h-16 rounded-xl object-cover border border-white shadow-sm flex-shrink-0">
+                            <img src="/images/qris-fivemart.jpg" alt="QRIS Five Mart" class="w-16 h-16 rounded-xl object-cover border border-white shadow-sm flex-shrink-0">
                             <div class="text-[11px] text-brand-darkblue">
                                 <p class="font-bold">Scan QRIS Five Mart</p>
                                 <p class="text-gray-600 mt-0.5">Nominal otomatis pas <strong>${formatRupiah(subtotal)}</strong> (GOPAY / OVO / DANA / ShopeePay / Mobile Banking).</p>
