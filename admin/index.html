@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk Dashboard - Five Mart</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Ctext x='32' y='47' font-family='Poppins,Arial,sans-serif' font-size='42' font-weight='800' text-anchor='middle' fill='%23FACC15'%3E5%3C/text%3E%3C/svg%3E">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../public/theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB', // Blue-600
+                            darkblue: '#1E3A8A', // Blue-900
+                            lightblue: '#EFF6FF', // Blue-50
+                            yellow: '#FACC15', // Yellow-400
+                            yellowHover: '#EAB308', // Yellow-500
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Skeleton Shimmer Loading */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.35s infinite linear;
+        }
+
+        /* Smooth Fade Up Entrance */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes cardStagger {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-in {
+            animation: cardStagger 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .dash-stagger-1 { animation-delay: 0.04s; }
+        .dash-stagger-2 { animation-delay: 0.09s; }
+        .dash-stagger-3 { animation-delay: 0.14s; }
+        .dash-stagger-4 { animation-delay: 0.19s; }
+        .dash-stagger-5 { animation-delay: 0.24s; }
+        .dash-stagger-6 { animation-delay: 0.29s; }
+
+        .dash-card-hover {
+            transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+        }
+        .dash-card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px -12px rgba(37, 99, 235, 0.16);
+        }
+
+        @keyframes barGrowUp {
+            from { transform: scaleY(0.08); opacity: 0.35; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+        .animate-bar-grow {
+            transform-origin: bottom;
+            animation: barGrowUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes progressGrow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        .animate-progress-fill {
+            transform-origin: left;
+            animation: progressGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+
+        @keyframes dashDrawLine {
+            from { stroke-dashoffset: 1; }
+            to { stroke-dashoffset: 0; }
+        }
+        .animate-sparkline {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 0;
+            animation: dashDrawLine 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+            25% { opacity: 0.32; }
+            55% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+            100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+        }
+        .dash-card-sheen::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            animation: sheenSweep 5.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .glass-navbar {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.88) 100%);
+            border: 1px solid rgba(191, 219, 254, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+        }
+
+        /* Modal Pop-In */
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal-in {
+            animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Pola garis miring halus untuk batang chart dashboard */
+        .chart-bar-striped {
+            background-color: #93C5FD;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.28),
+                rgba(255, 255, 255, 0.28) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+        }
+        .chart-bar-striped-active {
+            background-color: #2563EB;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.16),
+                rgba(255, 255, 255, 0.16) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+        }
+
+        /* Thermal Struk Preview (80mm Template) */
+        .fm-struk-paper {
+            width: 80mm;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            color: #000;
+            font: 12px/1.5 "Courier New", Courier, monospace;
+            padding: 18px 16px;
+            border-radius: 14px;
+            border: 1px dashed #cbd5e1;
+        }
+        .fm-struk-paper .tengah { text-align: center; }
+        .fm-struk-paper .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font: 800 22px Poppins, Arial, sans-serif;
+            margin-bottom: 6px;
+        }
+        .fm-struk-paper .logo i {
+            font-style: normal;
+            background: #2563eb;
+            color: #facc15;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+        .fm-struk-paper .logo span { color: #1e3a8a; }
+        .fm-struk-paper .logo b { color: #facc15; }
+        .fm-struk-paper hr {
+            border: 0;
+            border-top: 1px dashed #000;
+            margin: 8px 0;
+        }
+        .fm-struk-paper .baris {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .fm-struk-paper .total {
+            font-weight: bold;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body class="bg-[#F1F5F9] text-gray-800 antialiased min-h-screen">
+
+    <!-- ==================== LOGIN VIEW (Design Ref #2 + FiveMart Blue) ==================== -->
+    <section id="login-view" class="min-h-screen bg-gradient-to-br from-brand-lightblue via-blue-50 to-blue-100/70 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+        <!-- Ambient corner blobs -->
+        <div class="absolute -top-24 -right-24 w-80 h-80 bg-brand-blue/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-brand-yellow/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-4xl bg-white rounded-[2rem] shadow-2xl border border-blue-100/80 p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 relative z-10">
+
+            <!-- Left Showcase Panel (Blue Gradient) -->
+            <div class="bg-gradient-to-br from-brand-blue to-brand-darkblue rounded-[1.5rem] p-7 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-brand-yellow/20 rounded-full blur-2xl"></div>
+
+                <div class="relative z-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3">
+                        Kelola toko lebih mudah dengan dashboard kami
+                    </h2>
+                    <p class="text-blue-100 text-xs sm:text-sm leading-relaxed max-w-xs">
+                        Sederhanakan manajemen stok, transaksi kasir, dan laporan penjualan Five Mart dalam satu sistem RBAC.
+                    </p>
+                </div>
+
+                <div class="relative z-10 mt-2 -mb-6 flex justify-center overflow-visible">
+                    <img src="../public/images/maskot five mart rmvbg.png" alt="Logo Maskot Five Mart" class="w-[460px] sm:w-[520px] md:w-[540px] max-w-none h-auto object-contain drop-shadow-2xl">
+                </div>
+            </div>
+
+            <!-- Right Login Form Panel -->
+            <div class="p-5 sm:p-8 md:p-10 flex flex-col justify-center">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-2">
+                        <div class="w-9 h-9 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
+                            <span class="text-brand-yellow font-extrabold text-lg -rotate-3">5</span>
+                        </div>
+                        <span class="font-bold text-xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-8 h-8 rounded-full bg-gray-100 hover:bg-brand-lightblue text-gray-600 hover:text-brand-blue flex items-center justify-center transition active:scale-95" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
+                            <i class="fa-solid fa-moon text-xs"></i>
+                        </button>
+                        <a href="../public/index.html" class="text-xs font-semibold text-gray-500 hover:text-brand-blue flex items-center gap-1.5 transition active:scale-95">
+                            <i class="fa-solid fa-arrow-left"></i> Ke Toko
+                        </a>
+                    </div>
+                </div>
+
+                <h1 id="auth-heading" class="text-2xl sm:text-3xl font-extrabold text-brand-darkblue">Welcome Back</h1>
+                <p id="auth-subheading" class="text-xs sm:text-sm text-gray-400 mt-1 mb-6">Silakan masuk menggunakan username dan password</p>
+
+                <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="login-error-text">Username atau password salah.</span>
+                </div>
+
+                <!-- Form Login -->
+                <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <input id="login-username" type="text" autocomplete="username" required placeholder="Username atau Email" class="w-full px-4 py-3.5 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                    </div>
+
+                    <div class="relative">
+                        <input id="login-password" type="password" autocomplete="current-password" required placeholder="Password" class="w-full px-4 pr-11 py-3.5 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan password" class="absolute inset-y-0 right-0 px-4 text-gray-400 hover:text-brand-blue transition">
+                            <i id="login-password-icon" class="fa-regular fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                        <button type="button" onclick="toggleAuthMode('register')" class="text-brand-blue hover:underline font-semibold">
+                            Belum punya akun? Daftar
+                        </button>
+                        <button type="button" onclick="showToast('Demo akun: admin / admin123 atau kasir / kasir123', 'Info Akun Demo')" class="text-gray-400 hover:text-brand-blue transition">
+                            Lupa Password?
+                        </button>
+                    </div>
+
+                    <button id="login-submit-btn" type="submit" class="w-full bg-brand-blue hover:bg-brand-darkblue text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition active:scale-[0.99]">
+                        Masuk
+                    </button>
+                </form>
+
+                <!-- Form Register User -->
+                <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3.5">
+                    <div>
+                        <input id="reg-name" type="text" required placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                    </div>
+                    <div>
+                        <input id="reg-username" type="text" required placeholder="Username" class="w-full px-4 py-3 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                    </div>
+                    <div>
+                        <input id="reg-email" type="email" placeholder="Email (Opsional)" class="w-full px-4 py-3 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                    </div>
+                    <div>
+                        <input id="reg-password" type="password" minlength="6" required placeholder="Password (min. 6 karakter)" class="w-full px-4 py-3 rounded-xl bg-gray-100 border border-transparent focus:bg-white focus:border-brand-blue focus:outline-none text-sm font-medium text-gray-800 placeholder-gray-400 transition">
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <button type="button" onclick="toggleAuthMode('login')" class="text-brand-blue hover:underline font-semibold">
+                            Sudah punya akun? Masuk
+                        </button>
+                    </div>
+                    <button id="reg-submit-btn" type="submit" class="w-full bg-brand-blue hover:bg-brand-darkblue text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition active:scale-[0.99]">
+                        Daftar Akun
+                    </button>
+                </form>
+
+                <div class="flex items-center gap-3 my-5">
+                    <div class="flex-1 h-px bg-gray-200"></div>
+                    <span class="text-xs text-gray-400">atau masuk cepat</span>
+                    <div class="flex-1 h-px bg-gray-200"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="quickLoginDemo('admin')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-gray-200 hover:border-brand-blue hover:bg-brand-lightblue/50 text-xs sm:text-sm font-semibold text-gray-700 transition">
+                        <span class="w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px]"><i class="fa-solid fa-user-shield"></i></span>
+                        Demo Admin
+                    </button>
+                    <button type="button" onclick="quickLoginDemo('kasir')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-gray-200 hover:border-brand-blue hover:bg-brand-lightblue/50 text-xs sm:text-sm font-semibold text-gray-700 transition">
+                        <span class="w-5 h-5 rounded-full bg-brand-yellow text-brand-darkblue flex items-center justify-center text-[10px]"><i class="fa-solid fa-cash-register"></i></span>
+                        Demo Kasir
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-center text-gray-400 mt-4">
+                    Admin: <code class="text-gray-600 font-semibold">admin / admin123</code> &bull; Kasir: <code class="text-gray-600 font-semibold">kasir / kasir123</code>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ADMIN & KASIR DASHBOARD SHELL (Design Ref #1 + FiveMart Blue) ==================== -->
+    <div id="dashboard-shell" class="hidden min-h-screen bg-[#F1F5F9] text-gray-800 p-3 sm:p-5 lg:p-6">
+        <div class="max-w-[1440px] mx-auto">
+
+            <!-- Floating Sticky Glass Top Pill Navbar -->
+            <header class="glass-navbar sticky top-3 z-40 rounded-2xl xl:rounded-full px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 mb-6 transition-colors">
+                <!-- Left Brand -->
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleMobileDashNav()" aria-label="Menu Dashboard" class="lg:hidden w-9 h-9 rounded-full bg-brand-lightblue text-brand-blue flex items-center justify-center">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <a href="#dashboard" onclick="switchDashboardTab('overview', event)" class="flex items-center gap-2.5 group">
+                        <div class="w-9 h-9 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+                            <span class="text-brand-yellow font-extrabold text-lg -rotate-3">5</span>
+                        </div>
+                        <span class="font-bold text-xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                    </a>
+                    <span id="dash-role-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-blue text-white">ADMIN</span>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-9 h-9 rounded-full bg-gray-50 hover:bg-brand-lightblue text-gray-600 hover:text-brand-blue flex items-center justify-center transition active:scale-95" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
+                        <i class="fa-solid fa-moon text-sm"></i>
+                    </button>
+                    <a href="../public/index.html" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-semibold transition active:scale-95" title="Lihat Toko">
+                        <i class="fa-solid fa-store"></i>
+                        <span class="hidden sm:inline">Toko</span>
+                    </a>
+
+                    <!-- Notification Bell -->
+                    <div class="relative">
+                        <button type="button" onclick="toggleDashNotifications()" class="relative w-9 h-9 rounded-full bg-gray-50 hover:bg-brand-lightblue text-gray-600 hover:text-brand-blue flex items-center justify-center transition" aria-label="Notifikasi">
+                            <i class="fa-regular fa-bell"></i>
+                            <span id="dash-notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-yellow ring-2 ring-white"></span>
+                        </button>
+                        <div id="dash-notif-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-50">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-brand-darkblue">Notifikasi Sistem</span>
+                                <span id="dash-notif-count" class="text-[10px] font-bold bg-brand-lightblue text-brand-blue px-2 py-0.5 rounded-full">0</span>
+                            </div>
+                            <div id="dash-notif-list" class="space-y-2 text-xs text-gray-600 max-h-52 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile + Logout -->
+                    <div class="flex items-center gap-2 pl-2 border-l border-gray-200/70">
+                        <a href="../public/profile.html" title="Buka Profil Saya" class="flex items-center gap-2 rounded-full pr-2 py-0.5 hover:bg-brand-lightblue/70 transition group">
+                            <div id="dash-user-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-blue to-brand-darkblue text-white font-bold text-xs flex items-center justify-center shadow-sm overflow-hidden border border-white/60 flex-shrink-0">
+                                A
+                            </div>
+                            <div class="hidden sm:block text-left leading-tight">
+                                <p id="dash-user-name" class="text-xs font-bold text-brand-darkblue group-hover:text-brand-blue transition">Admin</p>
+                                <p id="dash-user-role-text" class="text-[10px] text-gray-400">Administrator</p>
+                            </div>
+                        </a>
+                        <button type="button" onclick="logoutUser()" class="w-9 h-9 rounded-full bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition ml-1" title="Keluar" aria-label="Keluar">
+                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Mobile Nav Drawer for Dashboard -->
+            <div id="dash-mobile-nav" class="hidden lg:hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-3 mb-5">
+                <div id="dash-mobile-nav-items" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Main Workspace: Left Floating Vertical Icon Rail + Bento Content -->
+            <div class="flex gap-5 items-start">
+
+                <!-- Left Floating Vertical Icon Rail (with Hover Tooltips) -->
+                <aside id="dash-icon-rail" class="hidden lg:flex flex-col gap-4 sticky top-24 flex-shrink-0 z-30"></aside>
+
+                <!-- Main Dashboard Content Area -->
+                <div class="flex-1 min-w-0">
+
+                    <!-- Welcome Row -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-bold text-brand-darkblue">
+                                Welcome Back, <span id="dash-welcome-name" class="text-gray-400 font-normal">Admin</span>
+                            </h1>
+                            <p id="dash-rbac-subtitle" class="text-xs text-gray-500 mt-1">Akses Penuh Administrator • Kelola produk, kasir, laporan, dan pengguna</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="bg-white rounded-full px-4 py-2 text-xs font-medium text-gray-600 shadow-sm border border-gray-100 flex items-center gap-2">
+                                <i class="fa-regular fa-calendar text-brand-blue"></i>
+                                <span id="dash-current-date">Memuat tanggal...</span>
+                            </div>
+                            <button id="dash-primary-cta" type="button" onclick="handleDashboardPrimaryCTA()" class="bg-white hover:bg-brand-blue hover:text-white text-brand-darkblue rounded-full px-4 py-2 text-xs font-bold shadow-sm border border-gray-100 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                <span id="dash-primary-cta-text">Tambah Produk</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Dashboard Tab Container -->
+                    <div id="dash-tab-content"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DASHBOARD PRODUCT MODAL (Add / Edit) ==================== -->
+    <div id="dash-product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto animate-modal-in">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="dash-product-modal-title" class="text-lg font-bold text-brand-darkblue">Tambah Produk Baru</h3>
+                <button type="button" onclick="closeDashProductModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveDashProduct(event)" class="space-y-4">
+                <input type="hidden" id="prod-form-id">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Produk</label>
+                    <input id="prod-form-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori</label>
+                        <select id="prod-form-category" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                            <option value="Kebutuhan Dapur">Kebutuhan Dapur</option>
+                            <option value="Kebutuhan Ibu & Anak">Kebutuhan Ibu &amp; Anak</option>
+                            <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+                            <option value="Makanan">Makanan</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Produk Segar & Beku">Produk Segar &amp; Beku</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Stok</label>
+                        <input id="prod-form-stock" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Harga Jual (Rp)</label>
+                        <input id="prod-form-price" type="number" min="500" required class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Harga Coret (Opsional)</label>
+                        <input id="prod-form-original-price" type="number" min="0" placeholder="Kosongkan jika tidak diskon" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Gambar Produk</label>
+                    <select id="prod-form-image" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm">
+                        <option value="images/beras sania.jpg">images/beras sania.jpg</option>
+                        <option value="images/sabun lifebuoy.jpg">images/sabun lifebuoy.jpg</option>
+                        <option value="images/kuaci rebo.jpg">images/kuaci rebo.jpg</option>
+                        <option value="images/minyak sunco.jpg">images/minyak sunco.jpg</option>
+                        <option value="images/maskot five mart rmvbg.png">images/maskot five mart rmvbg.png</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi Produk</label>
+                    <textarea id="prod-form-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-brand-blue focus:outline-none text-sm"></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeDashProductModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-sm font-bold shadow-md">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== POS RECEIPT MODAL (80mm Thermal Template) ==================== -->
+    <div id="pos-receipt-modal" onclick="if(event.target===this) closePosReceiptModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-[#e5efff] rounded-3xl max-w-md w-full p-5 shadow-2xl border border-blue-200/80 animate-modal-in max-h-[92vh] overflow-y-auto">
+            <div id="pos-receipt-paper" class="fm-struk-paper shadow-sm">
+                <div class="logo"><i>5</i><div><span>Five</span><b>Mart</b></div></div>
+                <div class="tengah" id="struk-toko"></div>
+                <hr><div id="struk-info"></div>
+                <hr><div id="struk-item"></div>
+                <hr><div id="struk-ringkasan"></div>
+                <hr><div class="tengah">Terima kasih sudah belanja!<br>Belanja Pintar, Hati Senang!</div>
+            </div>
+            <div class="flex gap-2.5 mt-4">
+                <button type="button" onclick="printPosReceipt()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-brand-lightblue border border-brand-blue text-brand-blue font-bold text-xs shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-print mr-1.5"></i> Cetak Struk
+                </button>
+                <button type="button" onclick="closePosReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white font-bold text-xs shadow-sm transition active:scale-95">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Input Data Kurir (Status Dikirim) -->
+    <div id="dash-courier-modal" onclick="if(event.target===this) closeDashCourierModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 transform transition-transform duration-300 scale-95">
+            <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-gray-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-truck-fast text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-brand-darkblue">Data Kurir Pengiriman</h3>
+                        <p id="courier-modal-tx-label" class="text-xs text-gray-400">Pesanan akan berstatus Dikirim</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDashCourierModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition" aria-label="Tutup">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-brand-darkblue">Pilih Kurir Siap Antar (1x Klik Langsung Kirim)</span>
+                    <span class="text-[10px] font-semibold text-brand-blue bg-brand-lightblue px-2 py-0.5 rounded-full">Otomatis</span>
+                </div>
+                <div id="courier-quick-list" class="space-y-2 max-h-44 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <form onsubmit="submitDashCourierForm(event)" class="space-y-3 pt-3 border-t border-gray-100">
+                <input type="hidden" id="courier-tx-id" value="">
+                <p class="text-[11px] font-semibold text-gray-400">Atau ubah / tambah detail kurir manual:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="courier-name-input" class="block text-[11px] font-bold text-gray-600 mb-1">Nama Kurir <span class="text-red-500">*</span></label>
+                        <input id="courier-name-input" type="text" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:border-brand-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="courier-phone-input" class="block text-[11px] font-bold text-gray-600 mb-1">No. HP / WhatsApp <span class="text-red-500">*</span></label>
+                        <input id="courier-phone-input" type="tel" required placeholder="Contoh: 081234567890" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:border-brand-blue focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="courier-note-input" class="block text-[11px] font-bold text-gray-600 mb-1">Catatan / Estimasi Pengiriman</label>
+                    <input id="courier-note-input" type="text" placeholder="Contoh: Kurir sedang dalam perjalanan menuju alamat Anda" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:bg-white focus:border-brand-blue focus:outline-none">
+                </div>
+                <label class="flex items-center gap-2 text-[11px] text-gray-500 cursor-pointer select-none">
+                    <input id="courier-save-preset" type="checkbox" checked class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+                    <span>Simpan kurir baru ke daftar klik-cepat Five Mart</span>
+                </label>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeDashCourierModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition">Batal</button>
+                    <button type="submit" id="courier-submit-btn" class="flex-1 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold shadow-md transition">Kirim &amp; Infokan Pembeli</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 bg-brand-darkblue border-l-4 border-brand-yellow shadow-2xl rounded-2xl p-4 flex items-center gap-3 opacity-0 translate-y-full pointer-events-none z-50 sm:max-w-md">
+        <div class="bg-brand-yellow text-brand-darkblue rounded-full p-2 flex-shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+            <p id="toast-title" class="text-sm font-bold text-white">Berhasil!</p>
+            <p id="toast-message" class="text-xs text-blue-200 mt-0.5 line-clamp-1">Notifikasi sistem.</p>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

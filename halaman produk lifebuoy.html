@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabun Lifebuoy Cair 500ML - Five Mart</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            darkblue: '#1E3A8A',
+                            lightblue: '#EFF6FF',
+                            yellow: '#FACC15',
+                            yellowHover: '#EAB308',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex-shrink-0 flex items-center cursor-pointer gap-2">
+                    <div class="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
+                        <span class="text-brand-yellow font-extrabold text-xl -rotate-3">5</span>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                </a>
+
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input type="text" class="block w-full pl-11 pr-4 py-3 border-2 border-brand-lightblue rounded-full bg-brand-lightblue focus:outline-none focus:bg-white focus:border-brand-blue transition duration-200" placeholder="Cari gadget, fashion, atau kebutuhan harian...">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                        </div>
+                        <button class="absolute inset-y-1 right-1 bg-brand-blue hover:bg-blue-700 text-white px-6 rounded-full font-medium transition-colors">Cari</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="hidden sm:flex p-2 text-gray-600 hover:text-brand-blue font-medium transition-colors">
+                        <i class="fa-solid fa-house mr-2 mt-1"></i> Beranda
+                    </a>
+                    <button class="relative p-2 text-gray-600 hover:text-brand-blue bg-gray-50 rounded-full hover:bg-brand-lightblue">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold text-brand-darkblue transform translate-x-1/4 -translate-y-1/4 bg-brand-yellow rounded-full shadow-sm border-2 border-white">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <!-- Breadcrumb -->
+        <nav class="flex text-sm text-gray-500 mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="index.html" class="hover:text-brand-blue transition"><i class="fa-solid fa-house mr-2"></i>Beranda</a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-xs mx-2"></i>
+                        <a href="#" class="hover:text-brand-blue transition">Kebutuhan Rumah</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-xs mx-2"></i>
+                        <span class="text-gray-800 font-medium">Sabun Lifebuoy Cair 500ML</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Product Detail Section -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-10 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+                
+                <!-- Left: Product Image -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-gray-50 rounded-2xl p-8 flex items-center justify-center border border-gray-100 relative h-96">
+                        <!-- Gambar Sabun Lifebuoy -->
+                        <img src="public/images/sabun lifebuoy.jpg" alt="Sabun Lifebuoy Cair 500ML" class="max-h-full object-contain drop-shadow-md">
+                    </div>
+                </div>
+
+                <!-- Right: Product Info -->
+                <div class="flex flex-col">
+                    <span class="text-brand-blue font-semibold text-sm mb-2 tracking-wide uppercase">Kebutuhan Rumah</span>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">Sabun Lifebuoy Cair Total 10 Pouch 500ML</h1>
+                    
+                    <!-- Rating -->
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="flex text-brand-yellow text-sm">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <span class="text-sm text-gray-500 underline cursor-pointer hover:text-brand-blue">Lihat 340 Ulasan</span>
+                        <span class="text-gray-300">|</span>
+                        <span class="text-sm text-gray-500">Terjual 3,5rb+</span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="mb-6 p-5 bg-brand-lightblue rounded-2xl border border-blue-100">
+                        <div class="text-gray-500 text-sm line-through mb-1">Rp 40.000</div>
+                        <div class="flex items-end gap-3">
+                            <span class="text-4xl font-extrabold text-brand-blue">Rp 32.000</span>
+                            <span class="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded mb-1.5">Hemat 20%</span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-8">
+                        <h3 class="font-semibold text-gray-900 mb-2">Deskripsi Produk</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed text-justify">
+                            Lifebuoy Sabun Mandi Cair Total 10 dengan formula pelindung mutakhir Active Silver+ melindungi Anda sekeluarga dari 10 jenis kuman penyebab masalah kesehatan. Busa yang melimpah membersihkan secara mendalam hingga ke pori-pori dan memberikan kesegaran sepanjang hari. Kemasan isi ulang (pouch) 500ml yang ekonomis.
+                        </p>
+                    </div>
+
+                    <!-- Action: Quantity & Add to Cart -->
+                    <div class="mt-auto">
+                        <div class="flex items-center gap-4 mb-4">
+                            <span class="text-gray-700 font-medium text-sm">Atur Jumlah:</span>
+                            <div class="flex items-center border-2 border-gray-200 rounded-xl bg-white w-32">
+                                <button class="w-10 h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-l-xl transition flex items-center justify-center font-bold text-xl">-</button>
+                                <input type="text" value="1" class="w-12 h-10 text-center font-semibold text-gray-800 focus:outline-none border-x-2 border-gray-200" readonly>
+                                <button class="w-10 h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-r-xl transition flex items-center justify-center font-bold text-xl">+</button>
+                            </div>
+                            <span class="text-sm text-gray-500 ml-2">Sisa stok: <b>120</b></span>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button class="flex-1 bg-brand-blue hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cart-plus text-lg"></i>
+                                Masukkan Keranjang
+                            </button>
+                            <button class="bg-white border-2 border-brand-blue text-brand-blue hover:bg-brand-lightblue font-bold py-4 px-6 rounded-xl transition-colors flex items-center justify-center">
+                                Beli Langsung
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-darkblue text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="border-t border-blue-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-blue-300">/
+                    &copy; 2026 Five Mart Retail. Hak Cipta Dilindungi.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

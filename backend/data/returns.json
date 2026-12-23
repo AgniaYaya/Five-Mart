@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RTR-488904",
+    "return_code": "RTR-488904",
+    "order_code": "TRX-975934",
+    "user_id": "cae083f9-9257-4b93-8323-1f58689b3c0e",
+    "customer_name": "Stella Isa",
+    "product_name": "Sabun LifeBuoy Cair 500ML (1x)",
+    "qty": 1,
+    "reason": "Kemasan Bocor / Segel Rusak",
+    "solution": "Tukar Produk Baru",
+    "description": "barang cacat, bocor",
+    "evidence_image": "",
+    "status": "Selesai",
+    "admin_note": "baik kak",
+    "created_at": "2026-12-23T13:44:48.995Z",
+    "updated_at": "2026-12-23T13:54:46.109Z"
+  }
+]

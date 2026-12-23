@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Five Mart - Belanja Ceria</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB', // Blue-600
+                            darkblue: '#1E3A8A', // Blue-900
+                            lightblue: '#EFF6FF', // Blue-50
+                            yellow: '#FACC15', // Yellow-400
+                            yellowHover: '#EAB308', // Yellow-500
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animasi mengambang untuk karakter 3D */
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .animate-float {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        /* Animasi getar / bounce ketika barang mendarat di keranjang */
+        @keyframes cartBounce {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.35) rotate(-12deg); }
+            40% { transform: scale(1.25) rotate(10deg); }
+            60% { transform: scale(1.15) rotate(-6deg); }
+            80% { transform: scale(1.05) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-cart-bounce {
+            animation: cartBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Elemen melayang menuju keranjang (Fly to Cart Animation) */
+        .flying-product-img {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            border-radius: 1.25rem;
+            object-fit: contain;
+            background: #ffffff;
+            padding: 8px;
+            box-shadow: 0 20px 35px -5px rgba(37, 99, 235, 0.35), 0 10px 15px -5px rgba(0, 0, 0, 0.15);
+            border: 2px solid #FACC15;
+            transition: all 0.75s cubic-bezier(0.2, 0.8, 0.25, 1);
+        }
+
+        /* Transisi Drawer & Overlay */
+        #cart-drawer {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #cart-drawer-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Transisi notifikasi cart */
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .toast-hidden {
+            opacity: 0;
+            transform: translateY(100%);
+            pointer-events: none;
+        }
+        .toast-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Sembunyikan scrollbar tapi tetap bisa scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer gap-2">
+                    <div class="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
+                        <span class="text-brand-yellow font-extrabold text-xl -rotate-3">5</span>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                </div>
+
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="text" class="block w-full pl-11 pr-4 py-3 border-2 border-brand-lightblue rounded-full leading-5 bg-brand-lightblue placeholder-gray-500 focus:outline-none focus:bg-white focus:border-brand-blue transition duration-200" placeholder="Cari gadget, fashion, atau kebutuhan harian...">
+                        <button class="absolute inset-y-1 right-1 bg-brand-blue hover:bg-blue-700 text-white px-6 rounded-full font-medium transition-colors">
+                            Cari
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Icons (Cart & Profile) -->
+                <div class="flex items-center gap-4">
+                    <button id="cart-btn" onclick="openCartDrawer()" class="relative p-2.5 text-gray-600 hover:text-brand-blue transition-all focus:outline-none bg-gray-50 rounded-full hover:bg-brand-lightblue active:scale-95" aria-label="Buka Keranjang" title="Buka Keranjang Belanja">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-brand-darkblue transform translate-x-1/4 -translate-y-1/4 bg-brand-yellow rounded-full shadow-sm border-2 border-white transition-all duration-300">0</span>
+                    </button>
+                    <a href="public/login.html" class="flex items-center gap-2 p-2 text-gray-600 hover:text-brand-blue transition-colors font-medium">
+                        <div class="w-8 h-8 bg-brand-blue text-white rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </div>
+                        <span class="hidden sm:inline">Masuk</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Search -->
+        <div class="md:hidden px-4 pb-4">
+            <div class="relative w-full">
+                <input type="text" class="block w-full pl-4 pr-12 py-2 border-2 border-brand-lightblue rounded-full bg-brand-lightblue focus:bg-white focus:border-brand-blue transition" placeholder="Cari produk...">
+                <button class="absolute inset-y-0 right-0 px-4 text-brand-blue">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <section class="bg-gradient-to-br from-brand-lightblue to-blue-100 overflow-hidden relative">
+            <!-- Decorative blobs -->
+            <div class="absolute top-0 left-0 w-64 h-64 bg-brand-blue rounded-full mix-blend-multiply filter blur-3xl opacity-10 transform -translate-x-1/2 -translate-y-1/2"></div>
+            <div class="absolute bottom-0 right-0 w-80 h-80 bg-brand-yellow rounded-full mix-blend-multiply filter blur-3xl opacity-20 transform translate-x-1/3 translate-y-1/3"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 relative z-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Hero Text -->
+                    <div class="text-center md:text-left order-2 md:order-1">
+                        <div class="inline-block bg-white text-brand-blue font-semibold px-4 py-1.5 rounded-full text-sm mb-6 shadow-sm border border-blue-100">
+                            Promo Gajian Diskon Hingga 50%
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-brand-darkblue leading-tight mb-6">
+                            Belanja Pintar,<br/>
+                            <span class="text-brand-blue">Hati Senang!</span>
+                        </h1>
+                        <p class="text-lg text-gray-600 mb-8 max-w-lg mx-auto md:mx-0">
+                            Temukan ribuan produk pilihan dengan harga terbaik di Five Mart. Dari kebutuhan harian hingga gaya terkini, semua ada di genggamanmu.
+                        </p>
+                        <div class="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                            <button onclick="scrollToProducts()" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                Mulai Belanja
+                            </button>
+                            <button onclick="scrollToProducts()" class="bg-white hover:bg-gray-50 text-brand-blue font-semibold py-3.5 px-8 rounded-xl border border-blue-200 transition flex items-center justify-center gap-2 shadow-sm">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                Cara Kerja
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Image with Floating Animation -->
+                    <div class="order-1 md:order-2 flex justify-center relative">
+                        <!-- Glow effect behind image -->
+                        <div class="absolute inset-0 bg-brand-blue filter blur-3xl opacity-20 rounded-full scale-75"></div>
+                        
+                        <!-- Using the specified image verbatim with animation class -->
+                        <img src="public/images/maskot five mart rmvbg.png" alt="Maskot Five Mart" class="relative z-10 w-full max-w-xl drop-shadow-2xl animate-float rounded-5xl">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4">
+            <div class="relative flex items-center group">
+                <!-- Panah Kiri (Muncul saat hover di desktop) -->
+                <button class="hidden md:flex absolute -left-5 z-10 w-10 h-10 bg-white rounded-full shadow-md items-center justify-center border border-gray-100 hover:bg-gray-50 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                
+                <div class="flex overflow-x-auto gap-4 pb-4 no-scrollbar w-full px-1">
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-kitchen-set text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Kebutuhan Dapur</span>
+                    </button>
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-baby text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Kebutuhan Ibu & Anak</span>
+                    </button>
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-pump-soap text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Kebutuhan Rumah</span>
+                    </button>
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-burger text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Makanan</span>
+                    </button>
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-bottle-water text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Minuman</span>
+                    </button>
+                    <button class="flex items-center gap-3 px-6 py-2.5 bg-white rounded-full shadow-sm border border-gray-100 hover:border-red-500 hover:shadow-md transition group whitespace-nowrap">
+                        <i class="fa-solid fa-snowflake text-red-500 text-lg"></i>
+                        <span class="text-sm font-semibold text-gray-600 group-hover:text-red-500 transition">Produk Segar & Beku</span>
+                    </button>
+                </div>
+
+                <!-- Panah Kanan -->
+                <button class="hidden md:flex absolute -right-5 z-10 w-10 h-10 bg-white rounded-full shadow-md items-center justify-center border border-gray-100 hover:bg-gray-50 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section Rekomendasi Produk -->
+        <section id="produk-rekomendasi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 mb-16 scroll-mt-24">
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-brand-darkblue">Rekomendasi Untukmu</h2>
+                    <p class="text-gray-500 mt-1 text-sm">Produk terbaik dengan harga spesial hari ini.</p>
+                </div>
+                <a href="#produk-rekomendasi" class="hidden sm:inline-block text-brand-blue hover:text-blue-800 font-semibold">Lihat Semua &rarr;</a>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+                
+                <!-- Product Card 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col product-card">
+                    <a href="halaman produk sania.html" class="block cursor-pointer flex-grow flex flex-col">
+                        <div class="relative overflow-hidden aspect-square bg-gray-50 p-4">
+                            <img src="public/images/beras sania.jpg" alt="Sania Beras Premium 5KG" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-3 left-3 bg-brand-yellow text-brand-darkblue text-xs font-bold px-2.5 py-1 rounded-md shadow">-15%</div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                            <p class="text-xs text-gray-400 mb-1">Kebutuhan Dapur</p>
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-brand-blue transition-colors">Sania Beras Premium 5KG</h3>
+                        </div>
+                    </a>
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <div class="mb-4">
+                            <span class="text-lg sm:text-xl font-bold text-brand-blue">Rp 85.000</span>
+                            <span class="text-xs text-gray-400 line-through block sm:inline sm:ml-2">Rp 100.000</span>
+                        </div>
+                        <button onclick="addToCart('Sania Beras Premium 5KG', event)" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span class="hidden sm:inline">Tambah ke Keranjang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col product-card">
+                    <a href="halaman produk lifebuoy.html" class="block cursor-pointer flex-grow flex flex-col">
+                        <div class="relative overflow-hidden aspect-square bg-gray-50 p-4">
+                            <img src="public/images/sabun lifebuoy.jpg" alt="Sabun LifeBuoy Cair 500ML" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                        </div>
+                        <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                            <p class="text-xs text-gray-400 mb-1">Kebutuhan Rumah</p>
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-brand-blue transition-colors">Sabun LifeBuoy Cair 500ML</h3>
+                        </div>
+                    </a>
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <div class="mb-4">
+                            <span class="text-lg sm:text-xl font-bold text-brand-blue">Rp 32.000</span>
+                        </div>
+                        <button onclick="addToCart('Sabun LifeBuoy Cair 500ML', event)" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span class="hidden sm:inline">Tambah ke Keranjang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col product-card">
+                    <a href="halaman produk rebo.html" class="block cursor-pointer flex-grow flex flex-col">
+                        <div class="relative overflow-hidden aspect-square bg-gray-50 p-4">
+                            <img src="public/images/kuaci rebo.jpg" alt="Kuaci Rebo 150GR" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-3 left-3 bg-brand-blue text-white text-xs font-bold px-2.5 py-1 rounded-md shadow">TERLARIS</div>
+                        </div>
+                        <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                            <p class="text-xs text-gray-400 mb-1">Makanan</p>
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-brand-blue transition-colors">Kuaci Rebo 150GR</h3>
+                        </div>
+                    </a>
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <div class="mb-4">
+                            <span class="text-lg sm:text-xl font-bold text-brand-blue">Rp 8.000</span>
+                        </div>
+                        <button onclick="addToCart('Kuaci Rebo 150GR', event)" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span class="hidden sm:inline">Tambah ke Keranjang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col product-card">
+                    <a href="halaman produk sunco.html" class="block cursor-pointer flex-grow flex flex-col">
+                        <div class="relative overflow-hidden aspect-square bg-gray-50 p-4">
+                            <img src="public/images/minyak sunco.jpg" alt="Sunco Minyak Goreng 2L" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
+                        </div>
+                        <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                            <p class="text-xs text-gray-400 mb-1">Kebutuhan Dapur</p>
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-brand-blue transition-colors">Sunco Minyak Goreng 2L</h3>
+                        </div>
+                    </a>
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <div class="mb-4">
+                            <span class="text-lg sm:text-xl font-bold text-brand-blue">Rp 52.000</span>
+                        </div>
+                        <button onclick="addToCart('Sunco Minyak Goreng 2L', event)" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span class="hidden sm:inline">Tambah ke Keranjang</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Mobile View All Button -->
+            <div class="mt-8 text-center sm:hidden">
+                <a href="#produk-rekomendasi" class="inline-block border-2 border-brand-blue text-brand-blue hover:bg-brand-lightblue font-semibold py-3 px-8 rounded-xl w-full transition">Lihat Semua Produk</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-brand-darkblue text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-brand-yellow rounded-lg flex items-center justify-center transform rotate-3">
+                            <span class="text-brand-darkblue font-extrabold text-lg -rotate-3">5</span>
+                        </div>
+                        <span class="font-bold text-2xl tracking-tight text-white">Five<span class="text-brand-yellow">Mart</span></span>
+                    </div>
+                    <p class="text-blue-200 text-sm max-w-sm mb-6 leading-relaxed">
+                        Toko retail online terpercaya yang menyediakan berbagai macam kebutuhan Anda dengan harga terjangkau dan kualitas terbaik.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-yellow mb-4">Layanan Pelanggan</h4>
+                    <ul class="space-y-3 text-sm text-blue-200">
+                        <li><a href="#" class="hover:text-white transition">Pusat Bantuan</a></li>
+                        <li><a href="#" class="hover:text-white transition">Cara Pembelian</a></li>
+                        <li><a href="#" class="hover:text-white transition">Pengiriman & Lacak</a></li>
+                        <li><a href="#" class="hover:text-white transition">Pengembalian Barang</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-yellow mb-4">Jelajahi</h4>
+                    <ul class="space-y-3 text-sm text-blue-200">
+                        <li><a href="#" class="hover:text-white transition">Tentang Five Mart</a></li>
+                        <li><a href="#" class="hover:text-white transition">Promo Hari Ini</a></li>
+                        <li><a href="#" class="hover:text-white transition">Katalog Produk</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog & Artikel</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-blue-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-blue-300">
+                    &copy; 2026 Five Mart Retail. Hak Cipta Dilindungi.
+                </p>
+                <div class="flex space-x-5">
+                    <a href="#" class="text-blue-300 hover:text-brand-yellow transition">
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                    </a>
+                    <a href="#" class="text-blue-300 hover:text-brand-yellow transition">
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer Backdrop / Overlay -->
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none" onclick="closeCartDrawer()"></div>
+
+    <!-- Cart Drawer Sidebar (Offcanvas) -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] max-w-full bg-white z-50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
+        
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-lightblue text-brand-blue flex items-center justify-center font-bold text-lg shadow-sm">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-brand-darkblue leading-tight">Keranjang Belanja</h3>
+                    <p class="text-xs text-gray-500"><span id="cart-drawer-total-items" class="font-bold text-brand-blue">0</span> barang di dalam keranjang</p>
+                </div>
+            </div>
+            <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-800 flex items-center justify-center transition focus:outline-none" aria-label="Tutup Keranjang">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Free Shipping Banner -->
+        <div id="free-shipping-banner" class="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-3 border-b border-blue-100/60 text-xs">
+            <div class="flex items-center justify-between mb-1.5 font-medium text-brand-darkblue">
+                <span id="shipping-text"><i class="fa-solid fa-truck-fast text-brand-blue mr-1"></i> Belanja <strong id="shipping-remaining">Rp 100.000</strong> lagi untuk <strong>Gratis Ongkir!</strong></span>
+                <span id="shipping-percent" class="font-bold text-brand-blue">0%</span>
+            </div>
+            <div class="w-full bg-blue-200/60 h-2 rounded-full overflow-hidden">
+                <div id="shipping-progress" class="bg-brand-blue h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items List (Scrollable) -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-drawer-footer" class="border-t border-gray-100 p-6 bg-gray-50/70 space-y-4">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-gray-600">
+                    <span>Subtotal Produk</span>
+                    <span id="cart-subtotal" class="font-semibold text-gray-800">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span>Biaya Pengiriman</span>
+                    <span id="cart-shipping-fee" class="font-semibold text-green-600">GRATIS</span>
+                </div>
+                <div class="flex justify-between items-baseline pt-2.5 border-t border-gray-200 font-bold text-brand-darkblue">
+                    <span class="text-base">Total Tagihan</span>
+                    <span id="cart-total" class="text-2xl font-extrabold text-brand-blue">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <button id="btn-checkout" onclick="checkoutCart()" class="w-full bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base active:scale-98">
+                    <span>Checkout Sekarang</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="clearCart()" class="flex-1 py-2 text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition text-center flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-trash-can"></i> Kosongkan
+                    </button>
+                    <button onclick="closeCartDrawer()" class="flex-1 py-2 text-xs font-semibold text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-lg transition text-center">
+                        Lanjut Belanja
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-brand-darkblue border-l-4 border-brand-yellow shadow-2xl rounded-2xl p-4 flex items-center justify-between gap-4 toast-hidden z-50 max-w-sm sm:max-w-md">
+        <div class="flex items-center gap-3">
+            <div class="bg-brand-yellow text-brand-darkblue rounded-full p-2 flex-shrink-0 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-white">Berhasil ditambahkan!</p>
+                <p id="toast-message" class="text-xs text-blue-200 mt-0.5 line-clamp-1">Produk masuk ke keranjang.</p>
+            </div>
+        </div>
+        <button onclick="openCartDrawer()" class="text-xs font-bold bg-brand-blue hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg whitespace-nowrap transition shadow">
+            Buka Keranjang
+        </button>
+    </div>
+
+    <!-- Checkout Success Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-transform duration-300 scale-95 border border-gray-100">
+            <div class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-5 shadow-inner">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-brand-darkblue mb-2">Pesanan Diterima!</h3>
+            <p class="text-sm text-gray-500 mb-6">Terima kasih telah berbelanja di Five Mart. Pesanan Anda segera kami proses dan kirim ke alamat Anda.</p>
+            
+            <div class="bg-brand-lightblue/60 rounded-2xl p-4 mb-6 text-left border border-blue-100 space-y-2.5">
+                <div class="flex justify-between text-xs text-gray-600">
+                    <span>Total Produk:</span>
+                    <span id="checkout-items-display" class="font-bold text-gray-900">0 barang</span>
+                </div>
+                <div class="flex justify-between text-xs text-gray-600">
+                    <span>Status Pembayaran:</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Menunggu Pembayaran (COD / Transfer)</span>
+                </div>
+                <div class="border-t border-blue-200/60 pt-2 flex justify-between text-sm font-bold text-brand-darkblue">
+                    <span>Total Pembayaran:</span>
+                    <span id="checkout-total-display" class="text-brand-blue font-extrabold text-base">Rp 0</span>
+                </div>
+            </div>
+
+            <button onclick="closeCheckoutModal()" class="w-full bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition">
+                Belanja Lagi
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Core Logic -->
+    <script>
+        // Data Katalog Produk
+        const PRODUCTS_CATALOG = {
+            'Sania Beras Premium 5KG': {
+                id: 'sania-beras',
+                name: 'Sania Beras Premium 5KG',
+                price: 85000,
+                image: 'public/images/beras sania.jpg',
+                category: 'Kebutuhan Dapur',
+                url: 'halaman produk sania.html'
+            },
+            'Sabun LifeBuoy Cair 500ML': {
+                id: 'sabun-lifebuoy',
+                name: 'Sabun LifeBuoy Cair 500ML',
+                price: 32000,
+                image: 'public/images/sabun lifebuoy.jpg',
+                category: 'Kebutuhan Rumah',
+                url: 'halaman produk lifebuoy.html'
+            },
+            'Kuaci Rebo 150GR': {
+                id: 'kuaci-rebo',
+                name: 'Kuaci Rebo 150GR',
+                price: 8000,
+                image: 'public/images/kuaci rebo.jpg',
+                category: 'Makanan',
+                url: 'halaman produk rebo.html'
+            },
+            'Sunco Minyak Goreng 2L': {
+                id: 'sunco-minyak',
+                name: 'Sunco Minyak Goreng 2L',
+                price: 52000,
+                image: 'public/images/minyak sunco.jpg',
+                category: 'Kebutuhan Dapur',
+                url: 'halaman produk sunco.html'
+            }
+        };
+
+        // State Keranjang
+        let cart = [];
+        let toastTimeout;
+
+        // Inisialisasi dari LocalStorage
+        function initCart() {
+            try {
+                const storedCart = localStorage.getItem('fivemart_cart');
+                if (storedCart) {
+                    cart = JSON.parse(storedCart);
+                }
+            } catch (err) {
+                console.warn('Gagal memuat cart dari localStorage:', err);
+                cart = [];
+            }
+            updateCartUI();
+        }
+
+        // Simpan ke LocalStorage
+        function saveCart() {
+            try {
+                localStorage.setItem('fivemart_cart', JSON.stringify(cart));
+            } catch (err) {
+                console.warn('Gagal menyimpan cart ke localStorage:', err);
+            }
+        }
+
+        // Format angka Rupiah
+        function formatRupiah(number) {
+            return 'Rp ' + Number(number).toLocaleString('id-ID');
+        }
+
+        // Total jumlah barang (quantity)
+        function getTotalItemCount() {
+            return cart.reduce((total, item) => total + item.qty, 0);
+        }
+
+        // Total harga belanja
+        function getTotalPrice() {
+            return cart.reduce((total, item) => total + (item.price * item.qty), 0);
+        }
+
+        // Efek Melayang Menuju Keranjang (Fly to Cart)
+        function triggerFlyToCartAnimation(sourceImg) {
+            const cartBtn = document.getElementById('cart-btn');
+            if (!cartBtn || !sourceImg) return;
+
+            const imgRect = sourceImg.getBoundingClientRect();
+            const cartRect = cartBtn.getBoundingClientRect();
+
+            // Buat duplikat gambar terbang
+            const flyingEl = document.createElement('img');
+            flyingEl.src = sourceImg.src;
+            flyingEl.alt = 'Flying Item';
+            flyingEl.className = 'flying-product-img';
+            
+            // Set posisi awal persis di atas gambar produk asal
+            flyingEl.style.top = `${imgRect.top}px`;
+            flyingEl.style.left = `${imgRect.left}px`;
+            flyingEl.style.width = `${imgRect.width}px`;
+            flyingEl.style.height = `${imgRect.height}px`;
+
+            document.body.appendChild(flyingEl);
+
+            // Trigger perpindahan ke ikon keranjang
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const targetX = cartRect.left + (cartRect.width / 2) - 18;
+                    const targetY = cartRect.top + (cartRect.height / 2) - 18;
+
+                    flyingEl.style.top = `${targetY}px`;
+                    flyingEl.style.left = `${targetX}px`;
+                    flyingEl.style.width = '36px';
+                    flyingEl.style.height = '36px';
+                    flyingEl.style.opacity = '0.35';
+                    flyingEl.style.transform = 'scale(0.2) rotate(360deg)';
+                });
+            });
+
+            // Efek mendarat setelah animasi selesai
+            setTimeout(() => {
+                flyingEl.remove();
+
+                // Animasi getar / bounce tombol keranjang
+                cartBtn.classList.remove('animate-cart-bounce');
+                void cartBtn.offsetWidth; // trigger reflow
+                cartBtn.classList.add('animate-cart-bounce');
+                setTimeout(() => {
+                    cartBtn.classList.remove('animate-cart-bounce');
+                }, 600);
+
+                // Efek membal angka counter
+                const counterElement = document.getElementById('cart-count');
+                if (counterElement) {
+                    counterElement.classList.add('scale-150');
+                    setTimeout(() => {
+                        counterElement.classList.remove('scale-150');
+                    }, 250);
+                }
+            }, 750);
+        }
+
+        // Fungsi Tambah Barang ke Keranjang
+        function addToCart(productKeyOrName, event) {
+            const evt = event || window.event;
+
+            // Cari data produk
+            let product = PRODUCTS_CATALOG[productKeyOrName];
+            if (!product) {
+                product = Object.values(PRODUCTS_CATALOG).find(p => p.name === productKeyOrName || p.id === productKeyOrName);
+            }
+            if (!product) {
+                product = {
+                    id: 'custom-' + Date.now(),
+                    name: productKeyOrName || 'Produk Five Mart',
+                    price: 25000,
+                    image: 'public/images/maskot five mart rmvbg.png',
+                    category: 'Kebutuhan Harian',
+                    url: '#'
+                };
+            }
+
+            // Cari elemen gambar produk untuk efek melayang
+            let sourceImg = null;
+            if (evt && evt.target) {
+                const btn = evt.target.closest('button');
+                const card = btn ? btn.closest('.product-card, .group, div') : null;
+                if (card) {
+                    sourceImg = card.querySelector('img');
+                }
+            }
+            if (!sourceImg && product.image) {
+                sourceImg = document.querySelector(`img[src*="${product.image}"]`);
+            }
+
+            // Jalankan animasi melayang
+            if (sourceImg) {
+                triggerFlyToCartAnimation(sourceImg);
+            }
+
+            // Tambah / Update data barang di keranjang
+            const existingIndex = cart.findIndex(item => item.id === product.id);
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    category: product.category,
+                    url: product.url,
+                    qty: 1
+                });
+            }
+
+            saveCart();
+            updateCartUI();
+
+            // Tampilkan notifikasi toast
+            showToast(`${product.name} dimasukkan ke keranjang.`);
+        }
+
+        // Ubah jumlah item (+ atau -)
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                removeFromCart(productId);
+                return;
+            }
+
+            saveCart();
+            updateCartUI();
+        }
+
+        // Hapus item spesifik dari keranjang
+        function removeFromCart(productId) {
+            const item = cart.find(i => i.id === productId);
+            const itemName = item ? item.name : 'Produk';
+            cart = cart.filter(i => i.id !== productId);
+            saveCart();
+            updateCartUI();
+            showToast(`${itemName} dihapus dari keranjang.`);
+        }
+
+        // Kosongkan seluruh keranjang
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm('Apakah Anda yakin ingin mengosongkan semua isi keranjang belanja?')) {
+                cart = [];
+                saveCart();
+                updateCartUI();
+                showToast('Keranjang belanja berhasil dikosongkan.');
+            }
+        }
+
+        // Perbarui Tampilan UI Keranjang & Badge
+        function updateCartUI() {
+            const totalCount = getTotalItemCount();
+            const totalPrice = getTotalPrice();
+
+            // Update Badge Header
+            const counterElement = document.getElementById('cart-count');
+            if (counterElement) {
+                counterElement.innerText = totalCount;
+            }
+
+            // Update Header Drawer
+            const drawerCountEl = document.getElementById('cart-drawer-total-items');
+            if (drawerCountEl) {
+                drawerCountEl.innerText = totalCount;
+            }
+
+            // Update Progress Bar Gratis Ongkir (Target Rp 100.000)
+            const freeShippingTarget = 100000;
+            const progressEl = document.getElementById('shipping-progress');
+            const percentEl = document.getElementById('shipping-percent');
+            const textEl = document.getElementById('shipping-text');
+
+            if (progressEl && percentEl && textEl) {
+                const percentage = Math.min(100, Math.round((totalPrice / freeShippingTarget) * 100));
+                progressEl.style.width = `${percentage}%`;
+                percentEl.innerText = `${percentage}%`;
+
+                if (totalPrice >= freeShippingTarget) {
+                    textEl.innerHTML = `<i class="fa-solid fa-gift text-green-500 mr-1"></i> <strong class="text-green-700">Hore! Kamu dapat Gratis Ongkir! 🎉</strong>`;
+                    percentEl.className = 'font-bold text-green-600';
+                    progressEl.className = 'bg-green-500 h-full rounded-full transition-all duration-500';
+                } else {
+                    const remaining = freeShippingTarget - totalPrice;
+                    textEl.innerHTML = `<i class="fa-solid fa-truck-fast text-brand-blue mr-1"></i> Belanja <strong>${formatRupiah(remaining)}</strong> lagi untuk <strong>Gratis Ongkir!</strong>`;
+                    percentEl.className = 'font-bold text-brand-blue';
+                    progressEl.className = 'bg-brand-blue h-full rounded-full transition-all duration-500';
+                }
+            }
+
+            // Update Daftar Item di Drawer
+            const container = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-drawer-footer');
+            const checkoutBtn = document.getElementById('btn-checkout');
+
+            if (container) {
+                if (cart.length === 0) {
+                    container.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                            <div class="w-24 h-24 bg-brand-lightblue text-brand-blue rounded-3xl flex items-center justify-center text-4xl mb-4 shadow-sm border border-blue-100">
+                                <i class="fa-solid fa-cart-arrow-down"></i>
+                            </div>
+                            <h4 class="font-bold text-lg text-brand-darkblue mb-1">Keranjang Masih Kosong</h4>
+                            <p class="text-sm text-gray-500 max-w-xs mb-6">Pilih produk favorit Anda sekarang dan nikmati promo gajian Five Mart!</p>
+                            <button onclick="closeCartDrawer(); scrollToProducts();" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition">
+                                Mulai Belanja Sekarang
+                            </button>
+                        </div>
+                    `;
+                    if (checkoutBtn) {
+                        checkoutBtn.disabled = true;
+                        checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                } else {
+                    if (checkoutBtn) {
+                        checkoutBtn.disabled = false;
+                        checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                    container.innerHTML = cart.map(item => `
+                        <div class="flex gap-4 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition">
+                            <a href="${item.url || '#'}" class="w-20 h-20 bg-gray-50 rounded-xl p-2 flex-shrink-0 flex items-center justify-center border border-gray-100 hover:opacity-90">
+                                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain">
+                            </a>
+                            <div class="flex-1 flex flex-col justify-between">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">${item.category || 'Produk'}</span>
+                                        <a href="${item.url || '#'}" class="font-semibold text-sm text-gray-900 leading-snug line-clamp-1 hover:text-brand-blue transition">
+                                            ${item.name}
+                                        </a>
+                                        <p class="text-xs text-brand-blue font-bold mt-0.5">${formatRupiah(item.price)}</p>
+                                    </div>
+                                    <button onclick="removeFromCart('${item.id}')" class="text-gray-400 hover:text-red-500 p-1.5 transition rounded-lg hover:bg-red-50" title="Hapus produk">
+                                        <i class="fa-regular fa-trash-can text-sm"></i>
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center mt-3 pt-2 border-t border-gray-50">
+                                    <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
+                                        <button onclick="changeQty('${item.id}', -1)" class="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition font-bold text-sm" title="Kurang">-</button>
+                                        <span class="w-8 text-center text-xs font-bold text-gray-800">${item.qty}</span>
+                                        <button onclick="changeQty('${item.id}', 1)" class="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition font-bold text-sm" title="Tambah">+</button>
+                                    </div>
+                                    <span class="font-bold text-sm text-brand-darkblue">${formatRupiah(item.price * item.qty)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Update Total Pembayaran di Drawer
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            if (subtotalEl) subtotalEl.innerText = formatRupiah(totalPrice);
+            if (totalEl) totalEl.innerText = formatRupiah(totalPrice);
+        }
+
+        // Buka Drawer Keranjang
+        function openCartDrawer() {
+            const overlay = document.getElementById('cart-drawer-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            if (!overlay || !drawer) return;
+
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            overlay.classList.add('opacity-100', 'pointer-events-auto');
+
+            drawer.classList.remove('translate-x-full');
+            drawer.classList.add('translate-x-0');
+
+            document.body.classList.add('overflow-hidden');
+        }
+
+        // Tutup Drawer Keranjang
+        function closeCartDrawer() {
+            const overlay = document.getElementById('cart-drawer-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            if (!overlay || !drawer) return;
+
+            overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+
+            drawer.classList.remove('translate-x-0');
+            drawer.classList.add('translate-x-full');
+
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Scroll halus ke section produk
+        function scrollToProducts() {
+            const section = document.getElementById('produk-rekomendasi');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Checkout Keranjang
+        function checkoutCart() {
+            if (cart.length === 0) {
+                alert('Keranjang Anda masih kosong. Silakan tambahkan produk terlebih dahulu.');
+                return;
+            }
+
+            const total = getTotalPrice();
+            const count = getTotalItemCount();
+
+            const modal = document.getElementById('checkout-modal');
+            const totalDisp = document.getElementById('checkout-total-display');
+            const itemsDisp = document.getElementById('checkout-items-display');
+
+            if (totalDisp) totalDisp.innerText = formatRupiah(total);
+            if (itemsDisp) itemsDisp.innerText = `${count} barang`;
+
+            // Bersihkan keranjang setelah checkout sukses
+            cart = [];
+            saveCart();
+            updateCartUI();
+            closeCartDrawer();
+
+            if (modal) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.classList.add('opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        // Tutup Modal Checkout
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            if (modal) {
+                modal.classList.remove('opacity-100', 'pointer-events-auto');
+                modal.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        // Tampilkan Toast Notifikasi
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const messageEl = document.getElementById('toast-message');
+            if (!toast || !messageEl) return;
+
+            messageEl.innerText = message;
+            toast.classList.remove('toast-hidden');
+            toast.classList.add('toast-visible');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-visible');
+                toast.classList.add('toast-hidden');
+            }, 3500);
+        }
+
+        // Tutup drawer / modal dengan tombol Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCartDrawer();
+                closeCheckoutModal();
+            }
+        });
+
+        // Jalankan saat dokumen dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            initCart();
+        });
+        // Panggil langsung jika DOM sudah siap
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            initCart();
+        }
+    </script>
+</body>
+</html>
+
+</html>
