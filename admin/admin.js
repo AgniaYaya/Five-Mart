@@ -1226,35 +1226,35 @@ function renderDashOverviewHTML() {
                     </button>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[540px]">
+                <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                    <table class="w-full text-center border-collapse min-w-[620px]">
                         <thead>
-                            <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100">
-                                <th class="pb-3">Pelanggan / Produk</th>
-                                <th class="pb-3">Tanggal</th>
-                                <th class="pb-3">Waktu</th>
-                                <th class="pb-3">Status</th>
-                                <th class="pb-3 text-right">Nominal</th>
+                            <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100 uppercase tracking-wider">
+                                <th class="px-3 py-3 text-left whitespace-nowrap">Pelanggan / Produk</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Tanggal</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Waktu</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Status</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Nominal</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50 text-xs sm:text-sm">
                             ${recentTxns.length === 0 ? '<tr><td colspan="5" class="py-6 text-center text-gray-400 text-xs">Belum ada transaksi.</td></tr>' : recentTxns.map(tx => `
                                 <tr class="hover:bg-brand-lightblue/30 transition">
-                                    <td class="py-3.5 pr-3">
+                                    <td class="px-3 py-3.5 text-left align-middle">
                                         <div class="flex items-center gap-3">
                                             <div class="w-9 h-9 rounded-full bg-brand-lightblue text-brand-blue flex items-center justify-center text-xs font-bold flex-shrink-0">
                                                 <i class="fa-solid ${tx.channel === 'Kasir' ? 'fa-cash-register' : 'fa-bag-shopping'}"></i>
                                             </div>
-                                            <div>
-                                                <p class="font-semibold text-gray-900 leading-tight">${escapeHtml(tx.customer)}</p>
+                                            <div class="min-w-0">
+                                                <p class="font-semibold text-gray-900 leading-tight truncate">${escapeHtml(tx.customer)}</p>
                                                 <p class="text-[11px] text-gray-400 line-clamp-1">${escapeHtml(tx.itemsSummary)}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="py-3.5 text-gray-600 whitespace-nowrap">${escapeHtml(tx.date)}</td>
-                                    <td class="py-3.5 text-gray-500 whitespace-nowrap">${escapeHtml(tx.time)}</td>
-                                    <td class="py-3.5 whitespace-nowrap">${renderTxStatusPill(tx.status)}</td>
-                                    <td class="py-3.5 text-right font-bold text-brand-darkblue whitespace-nowrap">${formatRupiah(tx.amount)}</td>
+                                    <td class="px-3 py-3.5 text-center align-middle text-gray-600 whitespace-nowrap tabular-nums">${escapeHtml(tx.date)}</td>
+                                    <td class="px-3 py-3.5 text-center align-middle text-gray-500 whitespace-nowrap tabular-nums">${escapeHtml(tx.time)}</td>
+                                    <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">${renderTxStatusPill(tx.status)}</td>
+                                    <td class="px-3 py-3.5 text-center align-middle font-bold text-brand-darkblue whitespace-nowrap tabular-nums">${formatRupiah(tx.amount)}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1361,38 +1361,40 @@ function renderDashProductsHTML() {
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[640px]">
+            <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                <table class="w-full text-center border-collapse min-w-[680px]">
                     <thead>
                         <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100 uppercase tracking-wider">
-                            <th class="pb-3">Produk</th>
-                            <th class="pb-3">Kategori</th>
-                            <th class="pb-3">Harga</th>
-                            <th class="pb-3">Stok</th>
-                            ${canEdit ? '<th class="pb-3 text-right">Aksi</th>' : ''}
+                            <th class="px-3 py-3 text-left whitespace-nowrap">Produk</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Kategori</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Harga</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Stok</th>
+                            ${canEdit ? '<th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>' : ''}
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50 text-xs sm:text-sm">
                         ${list.map(p => `
                             <tr class="hover:bg-brand-lightblue/20 transition">
-                                <td class="py-3.5 pr-3">
+                                <td class="px-3 py-3.5 text-left align-middle">
                                     <div class="flex items-center gap-3">
-                                        <img src="${resolveAdminImage(p.image)}" alt="${escapeHtml(p.name)}" class="w-11 h-11 rounded-xl bg-gray-50 object-contain p-1 border border-gray-100">
-                                        <div>
-                                            <p class="font-semibold text-gray-900">${escapeHtml(p.name)}</p>
-                                            <p class="text-[11px] text-gray-400">Slug: ${escapeHtml(p.id)}</p>
+                                        <img src="${resolveAdminImage(p.image)}" alt="${escapeHtml(p.name)}" class="w-11 h-11 rounded-xl bg-gray-50 object-contain p-1 border border-gray-100 flex-shrink-0">
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-gray-900 truncate">${escapeHtml(p.name)}</p>
+                                            <p class="text-[11px] text-gray-400 truncate">Slug: ${escapeHtml(p.id)}</p>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="py-3.5"><span class="px-2.5 py-1 rounded-full bg-brand-lightblue text-brand-blue text-xs font-semibold">${escapeHtml(p.category)}</span></td>
-                                <td class="py-3.5 font-bold text-brand-darkblue">${formatRupiah(p.price)}</td>
-                                <td class="py-3.5">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock < 50 ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-brand-blue'}">${p.stock} pcs</span>
+                                <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-full bg-brand-lightblue text-brand-blue text-xs font-semibold">${escapeHtml(p.category)}</span></td>
+                                <td class="px-3 py-3.5 text-center align-middle font-bold text-brand-darkblue whitespace-nowrap tabular-nums">${formatRupiah(p.price)}</td>
+                                <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                    <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${p.stock < 50 ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-brand-blue'}">${p.stock} pcs</span>
                                 </td>
                                 ${canEdit ? `
-                                    <td class="py-3.5 text-right whitespace-nowrap space-x-1.5">
-                                        <button type="button" onclick="openDashProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white text-xs font-semibold transition active:scale-95">Edit</button>
-                                        <button type="button" onclick="deleteDashProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-500 hover:text-white text-xs font-semibold transition active:scale-95">Hapus</button>
+                                    <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1.5">
+                                            <button type="button" onclick="openDashProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white text-xs font-semibold transition active:scale-95">Edit</button>
+                                            <button type="button" onclick="deleteDashProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-500 text-red-500 hover:text-white text-xs font-semibold transition active:scale-95">Hapus</button>
+                                        </div>
                                     </td>
                                 ` : ''}
                             </tr>
@@ -1903,17 +1905,17 @@ function renderDashTransactionsHTML() {
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[700px]">
+            <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                <table class="w-full text-center border-collapse min-w-[820px]">
                     <thead>
                         <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100 uppercase tracking-wider">
-                            <th class="pb-3">ID &amp; Pelanggan</th>
-                            <th class="pb-3">Ringkasan Barang</th>
-                            <th class="pb-3">Kanal</th>
-                            <th class="pb-3">Waktu</th>
-                            <th class="pb-3">Status</th>
-                            <th class="pb-3 text-right">Total</th>
-                            <th class="pb-3 text-right">Ubah Status</th>
+                            <th class="px-3 py-3 text-left whitespace-nowrap">ID &amp; Pelanggan</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Ringkasan Barang</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Kanal</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Waktu</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Status</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Total</th>
+                            <th class="px-3 py-3 text-center whitespace-nowrap">Ubah Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50 text-xs sm:text-sm">
@@ -1921,18 +1923,18 @@ function renderDashTransactionsHTML() {
                             const courier = getStoredCourierInfo(tx);
                             return `
                             <tr class="hover:bg-brand-lightblue/20 transition">
-                                <td class="py-3.5 pr-3">
-                                    <p class="font-bold text-brand-darkblue">${escapeHtml(tx.id)}</p>
+                                <td class="px-3 py-3.5 text-left align-middle whitespace-nowrap">
+                                    <p class="font-bold text-brand-darkblue tabular-nums">${escapeHtml(tx.id)}</p>
                                     <p class="text-[11px] text-gray-400">${escapeHtml(tx.customer)}</p>
                                     ${courier ? `<p class="text-[10px] text-indigo-600 font-semibold mt-0.5"><i class="fa-solid fa-motorcycle mr-1"></i>${escapeHtml(courier.courier_name)} (${escapeHtml(courier.courier_phone)})</p>` : ''}
                                 </td>
-                                <td class="py-3.5 pr-3 max-w-xs text-xs text-gray-600">${escapeHtml(tx.itemsSummary)}</td>
-                                <td class="py-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${tx.channel === 'Kasir' ? 'bg-amber-50 text-amber-800' : 'bg-brand-lightblue text-brand-blue'}">${escapeHtml(tx.channel)}</span></td>
-                                <td class="py-3.5 text-xs text-gray-500 whitespace-nowrap">${escapeHtml(tx.date)} • ${escapeHtml(tx.time)}</td>
-                                <td class="py-3.5 whitespace-nowrap">${renderTxStatusPill(tx.status)}</td>
-                                <td class="py-3.5 text-right font-bold text-brand-darkblue whitespace-nowrap">${formatRupiah(tx.amount)}</td>
-                                <td class="py-3.5 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td class="px-3 py-3.5 text-center align-middle max-w-[220px] text-xs text-gray-600">${escapeHtml(tx.itemsSummary)}</td>
+                                <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${tx.channel === 'Kasir' ? 'bg-amber-50 text-amber-800' : 'bg-brand-lightblue text-brand-blue'}">${escapeHtml(tx.channel)}</span></td>
+                                <td class="px-3 py-3.5 text-center align-middle text-xs text-gray-500 whitespace-nowrap tabular-nums">${escapeHtml(tx.date)} • ${escapeHtml(tx.time)}</td>
+                                <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">${renderTxStatusPill(tx.status)}</td>
+                                <td class="px-3 py-3.5 text-center align-middle font-bold text-brand-darkblue whitespace-nowrap tabular-nums">${formatRupiah(tx.amount)}</td>
+                                <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
                                         <select onchange="handleOrderStatusSelect('${tx.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 focus:outline-none focus:border-brand-blue">
                                             <option value="Diproses" ${tx.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
                                             <option value="Dikirim" ${tx.status === 'Dikirim' ? 'selected' : ''}>Dikirim</option>
@@ -2421,32 +2423,32 @@ function renderDashUsersHTML() {
                 <h2 class="text-lg font-bold text-brand-darkblue mb-1">Manajemen Akun &amp; Role (RBAC)</h2>
                 <p class="text-xs text-gray-400 mb-5">Daftar pengguna tersimpan di tabel Supabase <code class="font-semibold">users</code></p>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[520px]">
+                <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                    <table class="w-full text-center border-collapse min-w-[580px]">
                         <thead>
-                            <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100 uppercase">
-                                <th class="pb-3">Nama &amp; Username</th>
-                                <th class="pb-3">Role</th>
-                                <th class="pb-3">Status</th>
-                                <th class="pb-3 text-right">Aksi</th>
+                            <tr class="text-[11px] text-gray-400 font-semibold border-b border-gray-100 uppercase tracking-wider">
+                                <th class="px-3 py-3 text-left whitespace-nowrap">Nama &amp; Username</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Role</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Status</th>
+                                <th class="px-3 py-3 text-center whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50 text-xs sm:text-sm">
                             ${USERS_LIST.map(u => {
                                 const roleMeta = RBAC_PERMISSIONS[u.role] || { label: u.role, badgeClass: 'bg-gray-100 text-gray-700' };
                                 return `
-                                    <tr>
-                                        <td class="py-3.5">
+                                    <tr class="hover:bg-brand-lightblue/20 transition">
+                                        <td class="px-3 py-3.5 text-left align-middle whitespace-nowrap">
                                             <p class="font-bold text-gray-900">${escapeHtml(u.name)}</p>
                                             <p class="text-[11px] text-gray-400">@${escapeHtml(u.username)}</p>
                                         </td>
-                                        <td class="py-3.5">
-                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${roleMeta.badgeClass}">${escapeHtml(roleMeta.label)}</span>
+                                        <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${roleMeta.badgeClass}">${escapeHtml(roleMeta.label)}</span>
                                         </td>
-                                        <td class="py-3.5">
-                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${u.active !== false ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}">${u.active !== false ? 'Aktif' : 'Nonaktif'}</span>
+                                        <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${u.active !== false ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}">${u.active !== false ? 'Aktif' : 'Nonaktif'}</span>
                                         </td>
-                                        <td class="py-3.5 text-right">
+                                        <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap">
                                             ${u.username === currentUser.username
                                                 ? '<span class="text-[11px] text-gray-400 italic">Sedang Login</span>'
                                                 : `<button type="button" onclick="toggleUserActive('${u.id}')" class="px-3 py-1.5 rounded-lg bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white text-xs font-semibold transition active:scale-95">${u.active !== false ? 'Nonaktifkan' : 'Aktifkan'}</button>`
