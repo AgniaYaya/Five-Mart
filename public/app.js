@@ -326,6 +326,9 @@ function updateHeaderAuthUI() {
 function renderProfileDropdown() {
     const dropdown = document.getElementById('profile-dropdown');
     if (!dropdown) return;
+    const isDarkNow = document.documentElement.classList.contains('dark');
+    const themeIconClass = isDarkNow ? 'fa-solid fa-sun text-brand-yellow' : 'fa-solid fa-moon text-brand-blue';
+    const themeLabelText = isDarkNow ? 'Mode Terang' : 'Mode Gelap';
 
     if (!currentSessionUser) {
         dropdown.innerHTML = `
@@ -382,10 +385,10 @@ function renderProfileDropdown() {
                     </span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                 </a>
-                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
+                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-moon text-brand-blue"></i>
-                        <span data-theme-label>Mode Gelap</span>
+                        <i class="${themeIconClass} w-4 text-center"></i>
+                        <span data-theme-label>${themeLabelText}</span>
                     </span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                 </button>
@@ -463,10 +466,10 @@ function renderProfileDropdown() {
                         <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                     </button>
                 `}
-                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
+                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-moon w-4 text-center text-brand-blue"></i>
-                        <span data-theme-label>Mode Gelap</span>
+                        <i class="${themeIconClass} w-4 text-center"></i>
+                        <span data-theme-label>${themeLabelText}</span>
                     </span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                 </button>
