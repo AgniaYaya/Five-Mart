@@ -471,6 +471,7 @@ function renderDashboardHeaderAndNav() {
     const rolePill = document.getElementById('dash-role-pill');
     const avatarEl = document.getElementById('dash-user-avatar');
     const avatarDesktopEl = document.getElementById('dash-user-avatar-desktop');
+    const avatarMenuEl = document.getElementById('dash-menu-avatar');
     const userNameEl = document.getElementById('dash-user-name');
     const userRoleTextEl = document.getElementById('dash-user-role-text');
     const welcomeNameEl = document.getElementById('dash-welcome-name');
@@ -482,13 +483,13 @@ function renderDashboardHeaderAndNav() {
         rolePill.textContent = currentUser.role.toUpperCase();
         rolePill.className = `text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${perm.badgeClass}`;
     }
-    if (avatarEl || avatarDesktopEl) {
+    if (avatarEl || avatarDesktopEl || avatarMenuEl) {
         const avatarKey = `fivemart_avatar_${currentUser.id || currentUser.username || 'user'}`;
         let savedAvatar = currentUser.avatar_url || '';
         if (!savedAvatar) {
             try { savedAvatar = localStorage.getItem(avatarKey) || ''; } catch (e) {}
         }
-        [avatarEl, avatarDesktopEl].forEach(el => {
+        [avatarEl, avatarDesktopEl, avatarMenuEl].forEach(el => {
             if (!el) return;
             if (savedAvatar) {
                 el.innerHTML = `<img src="${savedAvatar}" alt="${escapeHtml(currentUser.name)}" class="w-full h-full object-cover">`;
