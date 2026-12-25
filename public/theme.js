@@ -97,6 +97,9 @@
             background-color: #2563EB !important;
             color: #FFFFFF !important;
         }
+        html.dark .hover\\:bg-red-50:hover {
+            background-color: rgba(239, 68, 68, 0.16) !important;
+        }
 
         /* Borders */
         html.dark .border-gray-100,

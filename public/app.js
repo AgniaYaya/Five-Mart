@@ -1236,10 +1236,38 @@ function updateCategoryPillsUI() {
             }
         }
     });
+
+    const railBtns = document.querySelectorAll('.category-rail-btn');
+    railBtns.forEach(btn => {
+        const cat = btn.dataset.category;
+        const isAll = cat === 'all';
+        const isActive = isAll ? !activeCategory : cat === activeCategory;
+
+        if (isAll) {
+            btn.classList.toggle('bg-brand-blue', isActive);
+            btn.classList.toggle('text-white', isActive);
+            btn.classList.toggle('shadow-md', isActive);
+            btn.classList.toggle('shadow-blue-500/30', isActive);
+            btn.classList.toggle('text-gray-400', !isActive);
+            btn.classList.toggle('hover:text-brand-blue', !isActive);
+            btn.classList.toggle('hover:bg-brand-lightblue', !isActive);
+        } else {
+            btn.classList.toggle('bg-red-500', isActive);
+            btn.classList.toggle('text-white', isActive);
+            btn.classList.toggle('shadow-md', isActive);
+            btn.classList.toggle('shadow-red-500/30', isActive);
+            btn.classList.toggle('text-red-500', !isActive);
+            btn.classList.toggle('hover:bg-red-50', !isActive);
+        }
+    });
 }
 
 function toggleCategoryFilter(category) {
-    activeCategory = activeCategory === category ? null : category;
+    if (category === 'all') {
+        activeCategory = null;
+    } else {
+        activeCategory = activeCategory === category ? null : category;
+    }
     renderProductGrid();
     if (currentView === 'catalog') renderCatalogGrid();
 }
