@@ -497,14 +497,6 @@ function handleStoreLogout() {
     updateHeaderAuthUI();
     renderPromoSpotlightSection();
     renderProductGrid();
-    const chatFab = document.getElementById('chat-admin-fab');
-    if (chatFab) {
-        const hideFab = isStaffSession() || currentView === 'product';
-        chatFab.classList.toggle('hidden', hideFab);
-        chatFab.classList.remove('bottom-20', 'sm:bottom-5');
-        chatFab.classList.add('bottom-5');
-    }
-
     if (currentView === 'product' && currentProductId) {
         renderProductDetail(currentProductId);
     }
@@ -2237,15 +2229,7 @@ async function checkoutCart() {
         }
 
         await fetchProductsFromAPI(false);
-        const chatFab = document.getElementById('chat-admin-fab');
-    if (chatFab) {
-        const hideFab = isStaffSession() || currentView === 'product';
-        chatFab.classList.toggle('hidden', hideFab);
-        chatFab.classList.remove('bottom-20', 'sm:bottom-5');
-        chatFab.classList.add('bottom-5');
-    }
-
-    if (currentView === 'product' && currentProductId) {
+        if (currentView === 'product' && currentProductId) {
             loadAndRenderProductDetail(currentProductId);
         }
     } catch (err) {
