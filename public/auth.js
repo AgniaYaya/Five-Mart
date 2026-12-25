@@ -146,7 +146,10 @@ async function handleStandaloneLogin(event) {
             if (['admin', 'kasir'].includes(data.user.role)) {
                 window.location.href = '/admin#dashboard';
             } else {
-                window.location.href = '/profile';
+                const params = new URLSearchParams(window.location.search);
+                const redirectParam = params.get('redirect') || '';
+                const isSafeRedirect = redirectParam.startsWith('/') && !redirectParam.startsWith('//');
+                window.location.href = isSafeRedirect ? redirectParam : '/profile';
             }
         }, 450);
     } catch (err) {

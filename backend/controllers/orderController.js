@@ -50,8 +50,15 @@ function formatOrderForFrontend(order) {
  */
 async function createOrder(req, res) {
     try {
+        if (!req.user || !req.user.id) {
+            return res.status(401).json({
+                success: false,
+                message: 'Silakan login terlebih dahulu untuk melakukan checkout.'
+            });
+        }
+
         const {
-            customer_name = 'Pelanggan Online',
+            customer_name,
             channel = 'Online',
             paid_amount,
             cashier_name,
@@ -59,6 +66,14 @@ async function createOrder(req, res) {
             promo_code = null,
             items
         } = req.body;
+
+        const isStaff = ['admin', 'kasir', 'penjual'].includes(req.user.role);
+        if (channel === 'Kasir' && !isStaff) {
+            return res.status(403).json({
+                success: false,
+                message: 'Akses ditolak. Transaksi Kasir/POS hanya untuk Admin atau Kasir.'
+            });
+        }
 
         if (!Array.isArray(items) || items.length === 0) {
             return res.status(400).json({
@@ -136,14 +151,14 @@ async function createOrder(req, res) {
             .insert([
                 {
                     order_code: orderCode,
-                    user_id: req.user?.id || null,
-                    customer_name: String(customer_name).trim() || 'Pelanggan Online',
+                    user_id: req.user.id,
+                    customer_name: String(customer_name || req.user.name || 'Pelanggan Online').trim() || 'Pelanggan Online',
                     channel: validChannel,
                     status: initialStatus,
                     total_amount: grandTotal,
                     paid_amount: paid,
                     change_amount: change,
-                    cashier_name: cashier_name || req.user?.name || 'Sistem'
+                    cashier_name: validChannel === 'Kasir' ? (cashier_name || req.user.name || 'Kasir') : (cashier_name || 'Sistem')
                 }
             ])
             .select('*')

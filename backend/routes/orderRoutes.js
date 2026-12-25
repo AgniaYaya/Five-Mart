@@ -7,10 +7,10 @@ const {
     updateOrderStatus,
     confirmOrderReceived
 } = require('../controllers/orderController');
-const { verifyToken, optionalVerifyToken, requireStaff } = require('../middleware/authMiddleware');
+const { verifyToken, requireStaff } = require('../middleware/authMiddleware');
 
-// Checkout pelanggan (publik / opsional JWT) atau POS kasir
-router.post('/', optionalVerifyToken, createOrder);
+// Checkout pelanggan online & POS kasir (wajib login / JWT valid)
+router.post('/', verifyToken, createOrder);
 
 // Riwayat & konfirmasi terima pesanan user yang sedang login (Pembeli)
 router.get('/my', verifyToken, getMyOrders);
