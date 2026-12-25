@@ -250,6 +250,15 @@ async function initProfilePage() {
     }
 
     renderProfilePanel(false);
+
+    if (window.location.hash === '#orders') {
+        setTimeout(() => {
+            const ordersEl = document.getElementById('orders');
+            if (ordersEl) {
+                ordersEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 120);
+    }
 }
 
 function openReturnModal(orderCode) {
@@ -873,7 +882,7 @@ function renderProfilePanel(isLoading = false) {
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+        <div id="orders" class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 scroll-mt-24">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 class="text-base font-bold text-brand-darkblue">Riwayat Pesanan Saya</h2>
@@ -915,20 +924,20 @@ function renderProfilePanel(isLoading = false) {
                             : 'bg-red-50 text-red-600';
                         return `
                         <div class="rounded-2xl border border-gray-100 bg-gray-50/70 overflow-hidden transition">
-                            <button type="button" onclick="toggleOrderCardDetail('${escapeHtml(o.id)}')" class="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 hover:bg-gray-100/60 transition">
+                            <button type="button" onclick="toggleOrderCardDetail('${escapeHtml(o.id)}')" class="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-2.5 sm:gap-3 hover:bg-gray-100/60 transition">
                                 <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-2 mb-0.5">
-                                        <span class="font-bold text-xs text-brand-darkblue">${escapeHtml(o.id)}</span>
-                                        <span class="text-[11px] text-gray-400 truncate">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</span>
+                                    <div class="flex items-center gap-2 mb-0.5 flex-nowrap">
+                                        <span class="font-bold text-xs text-brand-darkblue whitespace-nowrap flex-shrink-0 tabular-nums min-w-[82px]">${escapeHtml(o.id)}</span>
+                                        <span class="text-[10px] sm:text-[11px] text-gray-400 truncate whitespace-nowrap tabular-nums">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</span>
                                     </div>
-                                    <p class="text-xs text-gray-700 line-clamp-1">${escapeHtml(o.itemsSummary)}</p>
+                                    <p class="text-xs text-gray-700 truncate">${escapeHtml(o.itemsSummary)}</p>
                                 </div>
-                                <div class="flex items-center gap-2.5 flex-shrink-0">
-                                    <div class="text-right">
+                                <div class="flex items-center gap-2 flex-shrink-0">
+                                    <div class="text-right min-w-[82px] sm:min-w-[96px]">
                                         <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${escapeHtml(o.status)}</span>
-                                        <p class="font-extrabold text-xs sm:text-sm text-brand-darkblue mt-0.5">${formatRupiah(o.amount)}</p>
+                                        <p class="font-extrabold text-xs sm:text-sm text-brand-darkblue mt-0.5 tabular-nums whitespace-nowrap">${formatRupiah(o.amount)}</p>
                                     </div>
-                                    <i id="order-chevron-${escapeHtml(o.id)}" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
+                                    <i id="order-chevron-${escapeHtml(o.id)}" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200 flex-shrink-0"></i>
                                 </div>
                             </button>
                             <div id="order-detail-${escapeHtml(o.id)}" class="hidden px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2.5 border-t border-gray-200/70 space-y-2.5">
