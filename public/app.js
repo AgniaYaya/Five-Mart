@@ -1189,11 +1189,11 @@ function renderProductDetail(product) {
     if (addBtn) {
         if (staffMode) {
             addBtn.disabled = false;
-            addBtn.innerHTML = '<i class="fa-solid fa-sliders text-lg"></i> Kelola Produk di Dashboard';
+            addBtn.innerHTML = '<i class="fa-solid fa-sliders text-lg"></i><span class="hidden sm:inline">Kelola Produk di Dashboard</span>';
             addBtn.onclick = () => { window.location.href = '/admin#dashboard/products'; };
         } else {
             addBtn.disabled = outOfStock;
-            addBtn.innerHTML = '<i class="fa-solid fa-cart-plus text-lg"></i> Masukkan Keranjang';
+            addBtn.innerHTML = '<i class="fa-solid fa-cart-plus text-lg"></i><span class="hidden sm:inline">Masukkan Keranjang</span>';
             addBtn.onclick = (e) => addToCart(product.id, e, detailQty);
         }
     }

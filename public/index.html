@@ -242,11 +242,11 @@
                         <button id="theme-toggle-btn" type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="hidden sm:flex text-gray-600 hover:text-brand-blue transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-brand-lightblue active:scale-95 w-10 h-10 items-center justify-center" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
                             <i class="fa-solid fa-moon text-sm sm:text-base"></i>
                         </button>
-                        <button id="header-fav-btn" type="button" onclick="openFavoritesDrawer()" class="relative text-gray-600 hover:text-red-500 transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-red-50 active:scale-95 w-10 h-10 flex items-center justify-center" aria-label="Buka Barang Favorit" title="Barang Favorit">
+                        <button id="header-fav-btn" type="button" onclick="openFavoritesDrawer()" class="hidden sm:flex relative text-gray-600 hover:text-red-500 transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-red-50 active:scale-95 w-10 h-10 items-center justify-center" aria-label="Buka Barang Favorit" title="Barang Favorit">
                             <i class="fa-regular fa-heart text-base sm:text-lg"></i>
                             <span id="fav-count" class="absolute top-0 right-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-500 rounded-full shadow-sm border-2 border-white transition-all duration-300">0</span>
                         </button>
-                        <button id="cart-btn" onclick="openCartDrawer()" class="relative text-gray-600 hover:text-brand-blue transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-brand-lightblue active:scale-95 w-10 h-10 flex items-center justify-center" aria-label="Buka Keranjang" title="Buka Keranjang Belanja">
+                        <button id="cart-btn" onclick="openCartDrawer()" class="hidden sm:flex relative text-gray-600 hover:text-brand-blue transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-brand-lightblue active:scale-95 w-10 h-10 items-center justify-center" aria-label="Buka Keranjang" title="Buka Keranjang Belanja">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-brand-darkblue transform translate-x-1/4 -translate-y-1/4 bg-brand-yellow rounded-full shadow-sm border-2 border-white transition-all duration-300">0</span>
                         </button>
@@ -443,8 +443,8 @@
             </div>
 
             <!-- ==================== PRODUCT DETAIL VIEW ==================== -->
-            <div id="product-detail-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-                <nav class="mb-6 sm:mb-8" aria-label="Breadcrumb">
+            <div id="product-detail-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
+                <nav class="hidden sm:block mb-6 sm:mb-8" aria-label="Breadcrumb">
                     <ol class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-2xl bg-white border border-blue-100/80 shadow-sm text-xs sm:text-sm text-gray-500">
                         <li>
                             <a href="#home" onclick="navigateToHome(event)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue font-medium transition">
@@ -481,59 +481,59 @@
                     </div>
                 </div>
 
-                <div id="detail-card-content" class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 md:p-10 mb-12">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 lg:gap-16">
+                <div id="detail-card-content" class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-3.5 sm:p-6 md:p-10 mb-6 sm:mb-12">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-10 lg:gap-16">
                         <div class="flex flex-col gap-4">
-                            <div class="bg-gray-50 rounded-2xl p-6 sm:p-8 flex items-center justify-center border border-gray-100 relative h-64 sm:h-80 md:h-96 product-img-stage">
-                                <div id="detail-badge" class="hidden absolute top-4 left-4 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg shadow-sm"></div>
-                                <img id="detail-image" src="" alt="" class="max-h-full object-contain drop-shadow-md">
+                            <div class="bg-gray-50 rounded-2xl p-0 sm:p-8 flex items-center justify-center border border-gray-100 relative h-72 sm:h-80 md:h-96 overflow-hidden product-img-stage">
+                                <div id="detail-badge" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 text-xs sm:text-sm font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg shadow-sm z-10"></div>
+                                <img id="detail-image" src="" alt="" class="w-full h-full object-contain sm:w-auto sm:h-auto sm:max-h-full drop-shadow-md">
                             </div>
                         </div>
 
                         <div class="flex flex-col">
-                            <span id="detail-category" class="text-brand-blue font-semibold text-xs sm:text-sm mb-2 tracking-wide uppercase"></span>
-                            <h1 id="detail-title" class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight"></h1>
+                            <span id="detail-category" class="text-brand-blue font-semibold text-[11px] sm:text-sm mb-1 sm:mb-2 tracking-wide uppercase"></span>
+                            <h1 id="detail-title" class="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-4 leading-tight"></h1>
 
-                            <div class="flex items-center gap-3 sm:gap-4 mb-6 flex-wrap">
-                                <div id="detail-stars" class="flex text-brand-yellow text-sm"></div>
-                                <button type="button" id="detail-reviews" onclick="scrollToProductReviews()" class="text-sm text-gray-500 underline cursor-pointer hover:text-brand-blue text-left"></button>
+                            <div class="flex items-center gap-2 sm:gap-4 mb-3.5 sm:mb-6 flex-wrap text-xs sm:text-sm">
+                                <div id="detail-stars" class="flex items-center gap-0.5 text-brand-yellow text-xs sm:text-sm"></div>
+                                <button type="button" id="detail-reviews" onclick="scrollToProductReviews()" class="text-xs sm:text-sm text-gray-500 underline cursor-pointer hover:text-brand-blue text-left"></button>
                                 <span class="text-gray-300">|</span>
-                                <span id="detail-sold" class="text-sm text-gray-500"></span>
+                                <span id="detail-sold" class="text-xs sm:text-sm text-gray-500"></span>
                             </div>
 
-                            <div class="mb-6 p-4 sm:p-5 bg-brand-lightblue rounded-2xl border border-blue-100">
-                                <div id="detail-original-price" class="hidden text-gray-500 text-sm line-through mb-1"></div>
-                                <div class="flex items-end gap-3 flex-wrap">
-                                    <span id="detail-price" class="text-3xl sm:text-4xl font-extrabold text-brand-blue"></span>
-                                    <span id="detail-savings-pill" class="hidden bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded mb-1.5"></span>
+                            <div class="mb-4 sm:mb-6 p-3 sm:p-5 bg-brand-lightblue rounded-xl sm:rounded-2xl border border-blue-100">
+                                <div id="detail-original-price" class="hidden text-gray-500 text-xs sm:text-sm line-through mb-0.5 sm:mb-1"></div>
+                                <div class="flex items-end gap-2.5 sm:gap-3 flex-wrap">
+                                    <span id="detail-price" class="text-2xl sm:text-4xl font-extrabold text-brand-blue"></span>
+                                    <span id="detail-savings-pill" class="hidden bg-red-100 text-red-600 text-[11px] sm:text-xs font-bold px-2 py-0.5 sm:py-1 rounded mb-0.5 sm:mb-1.5"></span>
                                 </div>
                             </div>
 
-                            <div class="mb-8">
-                                <h3 class="font-semibold text-gray-900 mb-2">Deskripsi Produk</h3>
-                                <p id="detail-description" class="text-gray-600 text-sm leading-relaxed text-justify"></p>
+                            <div class="mb-5 sm:mb-8">
+                                <h3 class="font-semibold text-gray-900 text-sm sm:text-base mb-1.5 sm:mb-2">Deskripsi Produk</h3>
+                                <p id="detail-description" class="text-gray-600 text-xs sm:text-sm leading-relaxed text-justify"></p>
                             </div>
 
                             <div class="mt-auto">
-                                <div class="flex items-center flex-wrap gap-3 sm:gap-4 mb-4">
-                                    <span class="text-gray-700 font-medium text-sm">Atur Jumlah:</span>
-                                    <div class="flex items-center border-2 border-gray-200 rounded-xl bg-white w-32">
-                                        <button type="button" onclick="changeDetailQty(-1)" class="w-10 h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-l-xl transition flex items-center justify-center font-bold text-xl" aria-label="Kurangi jumlah">-</button>
-                                        <input id="detail-qty-input" type="text" value="1" class="w-12 h-10 text-center font-semibold text-gray-800 focus:outline-none border-x-2 border-gray-200" readonly>
-                                        <button type="button" onclick="changeDetailQty(1)" class="w-10 h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-r-xl transition flex items-center justify-center font-bold text-xl" aria-label="Tambah jumlah">+</button>
+                                <div class="flex items-center flex-wrap gap-2.5 sm:gap-4 mb-3.5 sm:mb-4">
+                                    <span class="text-gray-700 font-medium text-xs sm:text-sm">Atur Jumlah:</span>
+                                    <div class="flex items-center border-2 border-gray-200 rounded-xl bg-white w-28 sm:w-32">
+                                        <button type="button" onclick="changeDetailQty(-1)" class="w-9 h-9 sm:w-10 sm:h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-l-xl transition flex items-center justify-center font-bold text-lg sm:text-xl" aria-label="Kurangi jumlah">-</button>
+                                        <input id="detail-qty-input" type="text" value="1" class="w-10 sm:w-12 h-9 sm:h-10 text-center text-sm font-semibold text-gray-800 focus:outline-none border-x-2 border-gray-200" readonly>
+                                        <button type="button" onclick="changeDetailQty(1)" class="w-9 h-9 sm:w-10 sm:h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-r-xl transition flex items-center justify-center font-bold text-lg sm:text-xl" aria-label="Tambah jumlah">+</button>
                                     </div>
-                                    <span class="text-sm text-gray-500 ml-2">Sisa stok: <b id="detail-stock">0</b></span>
+                                    <span class="text-xs sm:text-sm text-gray-500 ml-1 sm:ml-2">Sisa stok: <b id="detail-stock">0</b></span>
                                 </div>
 
-                                <div class="flex flex-wrap sm:flex-nowrap gap-3">
-                                    <button type="button" id="detail-add-cart-btn" class="w-full sm:w-auto sm:flex-1 bg-brand-blue hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                                <div class="flex flex-nowrap items-center gap-2 sm:gap-3">
+                                    <button type="button" id="detail-add-cart-btn" aria-label="Masukkan Keranjang" title="Masukkan Keranjang" class="w-12 h-12 sm:w-auto sm:h-auto sm:flex-1 bg-brand-blue hover:bg-blue-700 text-white font-bold p-0 sm:py-4 sm:px-6 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 flex-shrink-0">
                                         <i class="fa-solid fa-cart-plus text-lg"></i>
-                                        Masukkan Keranjang
+                                        <span class="hidden sm:inline">Masukkan Keranjang</span>
                                     </button>
-                                    <button type="button" id="detail-buy-now-btn" class="flex-1 sm:flex-none bg-white border-2 border-brand-blue text-brand-blue hover:bg-brand-lightblue font-bold py-4 px-6 rounded-xl transition-colors flex items-center justify-center">
+                                    <button type="button" id="detail-buy-now-btn" class="flex-1 sm:flex-none h-12 sm:h-auto bg-white border-2 border-brand-blue text-brand-blue hover:bg-brand-lightblue font-bold py-2.5 px-4 sm:py-4 sm:px-6 rounded-xl transition-colors flex items-center justify-center text-sm sm:text-base">
                                         Beli Langsung
                                     </button>
-                                    <button type="button" id="detail-fav-btn" aria-label="Simpan ke Favorit" title="Simpan ke Favorit" class="w-14 flex-shrink-0 bg-white border-2 border-gray-200 hover:border-red-300 text-gray-400 hover:text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95">
+                                    <button type="button" id="detail-fav-btn" aria-label="Simpan ke Favorit" title="Simpan ke Favorit" class="w-12 h-12 sm:w-14 sm:h-auto sm:self-stretch flex-shrink-0 bg-white border-2 border-gray-200 hover:border-red-300 text-gray-400 hover:text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95">
                                         <i class="fa-regular fa-heart text-xl pointer-events-none"></i>
                                     </button>
                                 </div>
@@ -547,17 +547,17 @@
                 </div>
 
                 <!-- Product Reviews Section -->
-                <section id="product-reviews-section" class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 sm:p-8 mb-12">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-gray-100">
-                        <div>
-                            <h2 class="text-xl sm:text-2xl font-bold text-brand-darkblue">Ulasan Pembeli</h2>
-                            <p id="reviews-count-text" class="text-xs sm:text-sm text-gray-500 mt-1">Memuat ulasan terbaru...</p>
+                <section id="product-reviews-section" class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-8 mb-8 sm:mb-12">
+                    <div class="flex flex-row items-center justify-between gap-3 pb-4 mb-4 sm:pb-6 sm:mb-6 border-b border-gray-100">
+                        <div class="min-w-0">
+                            <h2 class="text-lg sm:text-2xl font-bold text-brand-darkblue leading-tight">Ulasan Pembeli</h2>
+                            <p id="reviews-count-text" class="text-xs sm:text-sm text-gray-500 mt-0.5 leading-snug">Memuat ulasan terbaru...</p>
                         </div>
-                        <div class="flex items-center gap-3 bg-brand-lightblue px-4 py-2.5 rounded-2xl border border-blue-100 w-fit">
-                            <span id="reviews-avg-badge" class="text-2xl font-extrabold text-brand-blue">0.0</span>
+                        <div class="flex items-center gap-2 sm:gap-3 bg-brand-lightblue px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border border-blue-100 flex-shrink-0">
+                            <span id="reviews-avg-badge" class="text-xl sm:text-2xl font-extrabold text-brand-blue leading-none">0.0</span>
                             <div>
-                                <div id="reviews-summary-stars" class="flex text-brand-yellow text-xs"></div>
-                                <span class="text-[11px] text-gray-500 font-medium">dari 5.0</span>
+                                <div id="reviews-summary-stars" class="flex items-center gap-0.5 text-brand-yellow text-[11px] sm:text-xs whitespace-nowrap"></div>
+                                <span class="text-[10px] sm:text-[11px] text-gray-500 font-medium leading-none block mt-0.5">dari 5.0</span>
                             </div>
                         </div>
                     </div>
