@@ -336,9 +336,9 @@ function renderProfileDropdown() {
                 <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 backdrop-blur-sm text-brand-yellow flex items-center justify-center flex-shrink-0 border border-white/20">
                     <i class="fa-regular fa-user text-lg"></i>
                 </div>
-                <div class="min-w-0">
-                    <p class="text-sm font-bold leading-tight truncate">Halo, Sobat Five Mart!</p>
-                    <p class="text-[11px] text-blue-100 mt-0.5 truncate">Masuk untuk belanja lebih praktis</p>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[13px] sm:text-sm font-bold leading-tight">Halo, Sobat Five Mart!</p>
+                    <p class="text-[11px] text-blue-100 mt-0.5 leading-snug"><span class="sm:hidden">Masuk untuk mulai belanja</span><span class="hidden sm:inline">Masuk untuk belanja lebih praktis</span></p>
                 </div>
             </div>
 
