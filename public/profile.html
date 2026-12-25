@@ -51,18 +51,19 @@
     <!-- Header (Glassmorphism matching Beranda) -->
     <header class="glass-navbar sticky top-0 z-40 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-2">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
-                    <span class="text-brand-yellow font-extrabold text-lg sm:text-xl -rotate-3">5</span>
-                </div>
-                <span class="font-bold text-xl sm:text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
-            </a>
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <a href="/" aria-label="Kembali ke Toko" title="Kembali ke Toko" class="w-9 h-9 rounded-full bg-white border border-blue-100 text-gray-600 hover:text-brand-blue hover:bg-brand-lightblue shadow-sm flex items-center justify-center transition active:scale-95 flex-shrink-0">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </a>
+                <a href="/" class="flex items-center gap-2">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
+                        <span class="text-brand-yellow font-extrabold text-lg sm:text-xl -rotate-3">5</span>
+                    </div>
+                    <span class="font-bold text-xl sm:text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                </a>
+            </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="/" aria-label="Kembali ke Toko" title="Kembali ke Toko" class="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-store text-sm"></i>
-                    <span class="hidden sm:inline">Kembali ke Toko</span>
-                </a>
                 <button type="button" onclick="handleStandaloneLogout()" aria-label="Keluar" title="Keluar" class="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket text-sm"></i>
                     <span class="hidden sm:inline">Keluar</span>
