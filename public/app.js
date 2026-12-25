@@ -591,7 +591,7 @@ function syncViewFromHash() {
 function renderActiveView() {
     const homeView = document.getElementById('home-view');
     const detailView = document.getElementById('product-detail-view');
-    const navHomeLink = document.getElementById('nav-home-link');
+    const navBackBtn = document.getElementById('nav-back-btn');
 
     updateHeaderAuthUI();
 
@@ -606,9 +606,9 @@ function renderActiveView() {
     if (currentView === 'product' && currentProductId) {
         homeView.classList.add('hidden');
         detailView.classList.remove('hidden');
-        if (navHomeLink) {
-            navHomeLink.classList.remove('hidden');
-            navHomeLink.classList.add('flex');
+        if (navBackBtn) {
+            navBackBtn.classList.add('hidden');
+            navBackBtn.classList.add('sm:flex');
         }
         loadAndRenderProductDetail(currentProductId);
         return;
@@ -616,9 +616,9 @@ function renderActiveView() {
 
     homeView.classList.remove('hidden');
     detailView.classList.add('hidden');
-    if (navHomeLink) {
-        navHomeLink.classList.add('hidden');
-        navHomeLink.classList.remove('flex');
+    if (navBackBtn) {
+        navBackBtn.classList.add('hidden');
+        navBackBtn.classList.remove('sm:flex');
     }
     document.title = 'Five Mart - Belanja Ceria';
     if (!isLoadingProducts) {

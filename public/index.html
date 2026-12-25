@@ -213,13 +213,18 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between items-center h-20">
 
-                    <!-- Logo -->
-                    <a href="#home" onclick="navigateToHome(event)" class="flex-shrink-0 flex items-center cursor-pointer gap-2">
-                        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
-                            <span class="text-brand-yellow font-extrabold text-lg sm:text-xl -rotate-3">5</span>
-                        </div>
-                        <span class="font-bold text-lg sm:text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
-                    </a>
+                    <!-- Back Arrow (Product Detail) + Logo -->
+                    <div class="flex-shrink-0 flex items-center gap-2 sm:gap-2.5">
+                        <a id="nav-back-btn" href="#home" onclick="navigateToHome(event)" aria-label="Kembali ke Beranda" title="Kembali ke Beranda" class="hidden w-9 h-9 rounded-full bg-white border border-blue-100 text-gray-600 hover:text-brand-blue hover:bg-brand-lightblue shadow-sm items-center justify-center transition active:scale-95 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-left text-sm"></i>
+                        </a>
+                        <a href="#home" onclick="navigateToHome(event)" class="flex-shrink-0 flex items-center cursor-pointer gap-2">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
+                                <span class="text-brand-yellow font-extrabold text-lg sm:text-xl -rotate-3">5</span>
+                            </div>
+                            <span class="font-bold text-lg sm:text-2xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                        </a>
+                    </div>
 
                     <!-- Search Bar (Desktop) -->
                     <div class="hidden md:flex flex-1 max-w-xl mx-8">
@@ -234,12 +239,8 @@
                         </form>
                     </div>
 
-                    <!-- Icons (Home, Theme, Fav, Cart & Auth/Masuk) -->
+                    <!-- Icons (Theme, Fav, Cart & Auth/Masuk) -->
                     <div class="flex items-center gap-2 sm:gap-3.5">
-                        <a id="nav-home-link" href="#home" onclick="navigateToHome(event)" class="hidden p-2 text-gray-600 hover:text-brand-blue font-medium transition-colors items-center gap-2 text-sm sm:text-base">
-                            <i class="fa-solid fa-house"></i>
-                            <span class="hidden sm:inline">Beranda</span>
-                        </a>
                         <button id="theme-toggle-btn" type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="hidden sm:flex text-gray-600 hover:text-brand-blue transition-all focus:outline-none bg-white border border-blue-100 shadow-sm rounded-full hover:bg-brand-lightblue active:scale-95 w-10 h-10 items-center justify-center" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
                             <i class="fa-solid fa-moon text-sm sm:text-base"></i>
                         </button>
@@ -446,13 +447,6 @@
             <div id="product-detail-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 sm:py-8 w-full">
                 <nav class="hidden sm:block mb-6 sm:mb-8" aria-label="Breadcrumb">
                     <ol class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-2xl bg-white border border-blue-100/80 shadow-sm text-xs sm:text-sm text-gray-500">
-                        <li>
-                            <a href="#home" onclick="navigateToHome(event)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue font-medium transition">
-                                <i class="fa-solid fa-house text-brand-blue text-xs"></i>
-                                <span>Beranda</span>
-                            </a>
-                        </li>
-                        <li><i class="fa-solid fa-chevron-right text-[10px] text-gray-300"></i></li>
                         <li>
                             <button type="button" id="detail-breadcrumb-category" class="px-2.5 py-1 rounded-xl bg-brand-lightblue text-brand-blue hover:bg-blue-100 font-semibold transition"></button>
                         </li>
