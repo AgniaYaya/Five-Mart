@@ -297,7 +297,7 @@ function updateHeaderAuthUI() {
         cartBtn.classList.add('hidden');
         cartBtn.classList.toggle('sm:flex', !staffMode);
     }
-    if (chatFab) chatFab.classList.toggle('hidden', staffMode);
+    if (chatFab) chatFab.classList.toggle('hidden', staffMode || currentView === 'product');
 
     if (!avatarEl || !labelEl || !btnEl) return;
 
@@ -499,10 +499,10 @@ function handleStoreLogout() {
     renderProductGrid();
     const chatFab = document.getElementById('chat-admin-fab');
     if (chatFab) {
-        const liftFab = currentView === 'product' && !isStaffSession();
-        chatFab.classList.toggle('bottom-20', liftFab);
-        chatFab.classList.toggle('sm:bottom-5', liftFab);
-        chatFab.classList.toggle('bottom-5', !liftFab);
+        const hideFab = isStaffSession() || currentView === 'product';
+        chatFab.classList.toggle('hidden', hideFab);
+        chatFab.classList.remove('bottom-20', 'sm:bottom-5');
+        chatFab.classList.add('bottom-5');
     }
 
     if (currentView === 'product' && currentProductId) {
@@ -605,10 +605,10 @@ function renderActiveView() {
 
     const chatFab = document.getElementById('chat-admin-fab');
     if (chatFab) {
-        const liftFab = currentView === 'product' && !isStaffSession();
-        chatFab.classList.toggle('bottom-20', liftFab);
-        chatFab.classList.toggle('sm:bottom-5', liftFab);
-        chatFab.classList.toggle('bottom-5', !liftFab);
+        const hideFab = isStaffSession() || currentView === 'product';
+        chatFab.classList.toggle('hidden', hideFab);
+        chatFab.classList.remove('bottom-20', 'sm:bottom-5');
+        chatFab.classList.add('bottom-5');
     }
 
     if (currentView === 'product' && currentProductId) {
@@ -976,10 +976,10 @@ function renderProductGrid() {
 
         const showStrike = product.originalPrice && product.showOriginalOnCard !== false;
         const originalPriceHtml = showStrike
-            ? `<span class="text-[10px] sm:text-xs text-gray-400 line-through block sm:inline sm:ml-2">${formatRupiah(product.originalPrice)}</span>`
+            ? `<span class="text-[10px] sm:text-xs text-gray-400 line-through whitespace-nowrap">${formatRupiah(product.originalPrice)}</span>`
             : '';
         const savingsChipHtml = disc.hasDiscount
-            ? `<span class="inline-block mt-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-red-50 text-red-600 text-[9px] sm:text-[10px] font-bold">Hemat ${formatRupiah(disc.savings)}</span>`
+            ? `<span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-md bg-red-50 text-red-600 text-[9px] sm:text-[10px] font-bold leading-none">Hemat ${formatRupiah(disc.savings)}</span>`
             : '';
 
         const outOfStock = Number(product.stock) <= 0;
@@ -992,15 +992,15 @@ function renderProductGrid() {
                 <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
                     <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-xs sm:text-base pointer-events-none"></i>
                 </button>` : ''}
-                <a href="#product/${product.id}" onclick="navigateToProduct('${product.id}', event)" class="block cursor-pointer flex-grow flex flex-col relative z-10">
+                <a href="#product/${product.id}" onclick="navigateToProduct('${product.id}', event)" class="block cursor-pointer flex flex-col relative z-10">
                     <div class="relative overflow-hidden aspect-square bg-gray-50 p-2.5 sm:p-4 product-img-stage">
                         <img src="${normalizeImagePath(product.image)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
                         ${badgeHtml}
                     </div>
-                    <div class="p-2.5 sm:p-4 flex flex-col flex-grow">
+                    <div class="p-2.5 sm:p-4 pb-1.5 sm:pb-2 flex flex-col">
                         <p class="text-[10px] sm:text-xs text-gray-400 mb-0.5 sm:mb-1 truncate">${escapeHtml(product.category)}</p>
-                        <h3 class="text-xs sm:text-sm font-semibold text-gray-900 mb-1 sm:mb-1.5 line-clamp-2 group-hover:text-brand-blue transition-colors leading-snug">${escapeHtml(product.name)}</h3>
-                        <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-gray-500 mt-auto">
+                        <h3 class="text-xs sm:text-sm font-semibold text-gray-900 mb-1 sm:mb-1.5 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] group-hover:text-brand-blue transition-colors leading-snug">${escapeHtml(product.name)}</h3>
+                        <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-gray-500">
                             <i class="fa-solid fa-star text-brand-yellow text-[9px] sm:text-[10px]"></i>
                             <span class="font-bold text-gray-700">${Number(product.rating || 5).toFixed(1)}</span>
                             <span>&bull;</span>
@@ -1008,11 +1008,15 @@ function renderProductGrid() {
                         </div>
                     </div>
                 </a>
-                <div class="px-2.5 pb-2.5 sm:px-4 sm:pb-4 relative z-10">
+                <div class="px-2.5 pb-2.5 sm:px-4 sm:pb-4 pt-1 relative z-10 mt-auto flex flex-col">
                     <div class="mb-2.5 sm:mb-3.5">
-                        <span class="text-sm sm:text-lg font-bold text-brand-blue">${formatRupiah(product.price)}</span>
-                        ${originalPriceHtml}
-                        ${savingsChipHtml}
+                        <div class="flex items-baseline flex-wrap gap-x-1.5 gap-y-0 min-h-[1.35rem] sm:min-h-[1.75rem]">
+                            <span class="text-sm sm:text-lg font-bold text-brand-blue whitespace-nowrap">${formatRupiah(product.price)}</span>
+                            ${originalPriceHtml}
+                        </div>
+                        <div class="h-[1.25rem] mt-1 flex items-center">
+                            ${savingsChipHtml}
+                        </div>
                     </div>
                     ${staffMode ? `
                     <a href="/admin#dashboard/products" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-200 flex justify-center items-center gap-1.5 sm:gap-2 active:scale-95 shadow-sm text-[11px] sm:text-sm">
@@ -2235,10 +2239,10 @@ async function checkoutCart() {
         await fetchProductsFromAPI(false);
         const chatFab = document.getElementById('chat-admin-fab');
     if (chatFab) {
-        const liftFab = currentView === 'product' && !isStaffSession();
-        chatFab.classList.toggle('bottom-20', liftFab);
-        chatFab.classList.toggle('sm:bottom-5', liftFab);
-        chatFab.classList.toggle('bottom-5', !liftFab);
+        const hideFab = isStaffSession() || currentView === 'product';
+        chatFab.classList.toggle('hidden', hideFab);
+        chatFab.classList.remove('bottom-20', 'sm:bottom-5');
+        chatFab.classList.add('bottom-5');
     }
 
     if (currentView === 'product' && currentProductId) {
