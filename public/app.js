@@ -187,9 +187,9 @@ async function fetchProductsFromAPI(showSkeleton = true) {
         isLoadingProducts = false;
         if (currentView === 'home') {
             renderPromoSpotlightSection();
-            renderProductGrid();
+            renderProductGrid(true);
         } else if (currentView === 'catalog') {
-            renderCatalogGrid();
+            renderCatalogGrid(true);
         }
     }
 }
@@ -516,9 +516,9 @@ function handleStoreLogout() {
     closeProfileDropdown();
     updateHeaderAuthUI();
     renderPromoSpotlightSection();
-    renderProductGrid();
+    renderProductGrid(true);
     if (currentView === 'catalog') {
-        renderCatalogGrid();
+        renderCatalogGrid(true);
     } else if (currentView === 'product' && currentProductId) {
         renderProductDetail(currentProductId);
     }
@@ -940,36 +940,106 @@ function initPromoCountdown() {
     promoCountdownInterval = setInterval(tick, 1000);
 }
 
+function getSearchLikeScore(product, rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return 1;
+
+    const name = String(product.name || '').toLowerCase();
+    const detailTitle = String(product.detailTitle || '').toLowerCase();
+    const category = String(product.category || '').toLowerCase();
+    const combined = `${name} ${detailTitle} ${category}`;
+
+    // SQL LIKE '%tok1%' AND LIKE '%tok2%' matching
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const allTokensMatch = tokens.every(tok => combined.includes(tok));
+    if (!allTokensMatch) return 0;
+
+    let score = 0;
+
+    // Prioritaskan kecocokan penuh (exact -> prefix -> word prefix -> substring LIKE %q%)
+    if (name === q) {
+        score += 1000;
+    } else if (name.startsWith(q)) {
+        score += 800;
+    } else {
+        const nameWords = name.split(/[\s\-/,()]+/);
+        const nameIdx = name.indexOf(q);
+        if (nameWords.some(w => w.startsWith(q))) {
+            score += 600 - Math.min(Math.max(nameIdx, 0), 100);
+        } else if (nameIdx !== -1) {
+            score += 400 - Math.min(nameIdx, 100);
+        }
+    }
+
+    const detailIdx = detailTitle.indexOf(q);
+    if (detailIdx !== -1) {
+        score += 200 - Math.min(detailIdx, 50);
+    }
+
+    const catIdx = category.indexOf(q);
+    if (catIdx !== -1) {
+        score += 100 - Math.min(catIdx, 30);
+    }
+
+    // Skor tambahan untuk kecocokan per kata (multi-kata)
+    tokens.forEach(tok => {
+        if (name.startsWith(tok)) score += 60;
+        else if (name.includes(tok)) score += 35;
+        else if (detailTitle.includes(tok)) score += 15;
+        else if (category.includes(tok)) score += 10;
+    });
+
+    return score;
+}
+
 function getFilteredProducts() {
-    const q = searchQuery.trim().toLowerCase();
-    const filtered = PRODUCTS_CATALOG.filter(product => {
+    const q = searchQuery.trim();
+    const scored = [];
+
+    for (let i = 0; i < PRODUCTS_CATALOG.length; i++) {
+        const product = PRODUCTS_CATALOG[i];
         const matchesCategory = !activeCategory || product.category === activeCategory;
-        const matchesSearch =
-            !q ||
-            product.name.toLowerCase().includes(q) ||
-            (product.detailTitle || '').toLowerCase().includes(q) ||
-            product.category.toLowerCase().includes(q);
+        if (!matchesCategory) continue;
+
         const matchesSpotlight =
             activeSpotlight === 'all' ||
             (activeSpotlight === 'bestseller' && isBestsellerProduct(product)) ||
             (activeSpotlight === 'promo' && getDiscountInfo(product).hasDiscount) ||
             (activeSpotlight === 'limited' && Number(product.stock) > 0 && Number(product.stock) < 120);
-        return matchesCategory && matchesSearch && matchesSpotlight;
-    });
+        if (!matchesSpotlight) continue;
+
+        const score = getSearchLikeScore(product, q);
+        if (q && score <= 0) continue;
+
+        scored.push({ product, score, index: i });
+    }
 
     if (activeSort === 'bestseller') {
-        return [...filtered].sort((a, b) => getSoldNumber(b) - getSoldNumber(a));
+        return scored
+            .sort((a, b) => (getSoldNumber(b.product) - getSoldNumber(a.product)) || (b.score - a.score))
+            .map(item => item.product);
     }
     if (activeSort === 'discount') {
-        return [...filtered].sort((a, b) => getDiscountInfo(b).percent - getDiscountInfo(a).percent);
+        return scored
+            .sort((a, b) => (getDiscountInfo(b.product).percent - getDiscountInfo(a.product).percent) || (b.score - a.score))
+            .map(item => item.product);
     }
     if (activeSort === 'price-asc') {
-        return [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        return scored
+            .sort((a, b) => (Number(a.product.price) - Number(b.product.price)) || (b.score - a.score))
+            .map(item => item.product);
     }
     if (activeSort === 'price-desc') {
-        return [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+        return scored
+            .sort((a, b) => (Number(b.product.price) - Number(a.product.price)) || (b.score - a.score))
+            .map(item => item.product);
     }
-    return filtered;
+    if (q) {
+        return scored
+            .sort((a, b) => (b.score - a.score) || (getSoldNumber(b.product) - getSoldNumber(a.product)) || (a.index - b.index))
+            .map(item => item.product);
+    }
+    return scored.map(item => item.product);
 }
 
 function renderProductGridSkeleton(count = 4) {
@@ -996,7 +1066,101 @@ function renderProductGridSkeleton(count = 4) {
     grid.innerHTML = skeletonHtml('product-swipe-card ');
 }
 
-function renderProductGrid() {
+function renderEmptyStateHTML(forGrid = false) {
+    const spanClass = forGrid ? 'col-span-2 md:col-span-3 lg:col-span-4' : 'col-span-2 lg:col-span-4 w-full';
+    return `
+        <div data-empty-state="true" class="${spanClass} bg-white rounded-2xl border border-gray-100 p-10 text-center shadow-sm">
+            <div class="w-16 h-16 bg-brand-lightblue text-brand-blue rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-brand-darkblue mb-1">Produk Belum Tersedia</h3>
+            <p class="text-sm text-gray-500 mb-5">Belum ada produk untuk filter atau pencarian saat ini.</p>
+            <button type="button" onclick="resetFilters()" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
+                Tampilkan Semua Produk
+            </button>
+        </div>
+    `;
+}
+
+function syncCardFavoriteUI(cardEl, productId) {
+    const favBtn = cardEl ? cardEl.querySelector('.fav-toggle-btn') : null;
+    if (!favBtn) return;
+    const favActive = isFavorite(productId);
+    favBtn.title = favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit';
+    favBtn.classList.toggle('text-red-500', favActive);
+    favBtn.classList.toggle('text-gray-400', !favActive);
+    favBtn.classList.toggle('hover:text-red-500', !favActive);
+    const icon = favBtn.querySelector('i');
+    if (icon) {
+        icon.classList.toggle('fa-solid', favActive);
+        icon.classList.toggle('fa-regular', !favActive);
+    }
+}
+
+function syncGridProductsInPlace(grid, filtered, forGrid = false, forceRebuild = false) {
+    const existingCards = Array.from(grid.querySelectorAll('.product-card[data-product-id]'));
+
+    // Initial render atau rebuild penuh (mis. setelah fetch API / login / logout)
+    if (forceRebuild || existingCards.length === 0) {
+        if (filtered.length === 0) {
+            grid.innerHTML = renderEmptyStateHTML(forGrid);
+            return;
+        }
+        grid.innerHTML = filtered
+            .map((product, index) => buildProductCardHTML(product, index, forGrid, !forceRebuild))
+            .join('');
+        return;
+    }
+
+    const cardMap = new Map();
+    existingCards.forEach(el => cardMap.set(el.dataset.productId, el));
+
+    const matchIds = new Set(filtered.map(p => String(p.id)));
+    const emptyNode = grid.querySelector('[data-empty-state="true"]');
+
+    // Sembunyikan kartu yang tidak cocok tanpa menghapus <img> dari DOM (anti-kedip)
+    existingCards.forEach(el => {
+        if (!matchIds.has(el.dataset.productId)) {
+            el.classList.add('hidden');
+        }
+    });
+
+    if (filtered.length === 0) {
+        if (!emptyNode) {
+            grid.insertAdjacentHTML('beforeend', renderEmptyStateHTML(forGrid));
+        }
+        return;
+    }
+
+    if (emptyNode) {
+        emptyNode.remove();
+    }
+
+    // Urutkan & tampilkan kartu yang cocok tanpa memicu ulang animasi fade-up
+    let cursor = grid.firstElementChild;
+    filtered.forEach((product, index) => {
+        const pid = String(product.id);
+        let cardEl = cardMap.get(pid);
+        if (!cardEl) {
+            const temp = document.createElement('div');
+            temp.innerHTML = buildProductCardHTML(product, index, forGrid, true).trim();
+            cardEl = temp.firstElementChild;
+            cardMap.set(pid, cardEl);
+        } else {
+            cardEl.classList.remove('hidden', 'animate-fade-up');
+            cardEl.style.animationDelay = '';
+            syncCardFavoriteUI(cardEl, pid);
+        }
+
+        if (cardEl !== cursor) {
+            grid.insertBefore(cardEl, cursor);
+        } else {
+            cursor = cursor ? cursor.nextElementSibling : null;
+        }
+    });
+}
+
+function renderProductGrid(forceRebuild = false) {
     const grid = document.getElementById('products-grid');
     const titleEl = document.getElementById('products-section-title');
     const subtitleEl = document.getElementById('products-section-subtitle');
@@ -1053,26 +1217,10 @@ function renderProductGrid() {
     updateCategoryPillsUI();
     updateSpotlightPillsUI();
 
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="col-span-2 lg:col-span-4 bg-white rounded-2xl border border-gray-100 p-10 text-center shadow-sm">
-                <div class="w-16 h-16 bg-brand-lightblue text-brand-blue rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
-                    <i class="fa-solid fa-box-open"></i>
-                </div>
-                <h3 class="text-lg font-bold text-brand-darkblue mb-1">Produk Belum Tersedia</h3>
-                <p class="text-sm text-gray-500 mb-5">Belum ada produk untuk filter atau pencarian saat ini.</p>
-                <button type="button" onclick="resetFilters()" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
-                    Tampilkan Semua Produk
-                </button>
-            </div>
-        `;
-        return;
-    }
-
-    grid.innerHTML = filtered.map((product, index) => buildProductCardHTML(product, index, false)).join('');
+    syncGridProductsInPlace(grid, filtered, false, forceRebuild);
 }
 
-function buildProductCardHTML(product, index, forGrid = false) {
+function buildProductCardHTML(product, index, forGrid = false, skipAnimation = false) {
         const disc = getDiscountInfo(product);
         const badgeHtml = product.cardBadge
             ? `<div class="absolute top-2 left-2 sm:top-3 sm:left-3 ${product.cardBadge.className} text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md shadow">${escapeHtml(product.cardBadge.text)}</div>`
@@ -1092,11 +1240,13 @@ function buildProductCardHTML(product, index, forGrid = false) {
         const favActive = isFavorite(product.id);
         const staffMode = isStaffSession();
         const cardSwipeClass = forGrid ? '' : 'product-swipe-card ';
+        const animClass = skipAnimation ? '' : ' animate-fade-up';
+        const animStyle = skipAnimation ? '' : ` style="animation-delay: ${Math.min(index, 12) * 35}ms"`;
 
         return `
-            <div class="${cardSwipeClass}bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${Math.min(index, 12) * 35}ms">
+            <div data-product-id="${escapeHtml(product.id)}" class="${cardSwipeClass}bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card${animClass} relative"${animStyle}>
                 ${!staffMode ? `
-                <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
+                <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="fav-toggle-btn absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
                     <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-xs sm:text-base pointer-events-none"></i>
                 </button>` : ''}
                 <a href="#product/${product.id}" onclick="navigateToProduct('${product.id}', event)" class="block cursor-pointer flex flex-col relative z-10">
@@ -1140,7 +1290,7 @@ function buildProductCardHTML(product, index, forGrid = false) {
         `;
 }
 
-function renderCatalogGrid() {
+function renderCatalogGrid(forceRebuild = false) {
     const grid = document.getElementById('catalog-products-grid');
     const titleEl = document.getElementById('catalog-section-title');
     const subtitleEl = document.getElementById('catalog-section-subtitle');
@@ -1196,23 +1346,7 @@ function renderCatalogGrid() {
         subtitleEl.textContent = `Menampilkan ${filtered.length} produk dari total ${PRODUCTS_CATALOG.length} produk Five Mart.`;
     }
 
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white rounded-2xl border border-gray-100 p-10 text-center shadow-sm">
-                <div class="w-16 h-16 bg-brand-lightblue text-brand-blue rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
-                    <i class="fa-solid fa-box-open"></i>
-                </div>
-                <h3 class="text-lg font-bold text-brand-darkblue mb-1">Produk Belum Tersedia</h3>
-                <p class="text-sm text-gray-500 mb-5">Belum ada produk untuk filter atau pencarian saat ini.</p>
-                <button type="button" onclick="resetFilters()" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
-                    Tampilkan Semua Produk
-                </button>
-            </div>
-        `;
-        return;
-    }
-
-    grid.innerHTML = filtered.map((product, index) => buildProductCardHTML(product, index, true)).join('');
+    syncGridProductsInPlace(grid, filtered, true, forceRebuild);
 }
 
 function updateCategoryPillsUI() {
