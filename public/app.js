@@ -1556,8 +1556,8 @@ function syncDetailFavoriteBtn(productId) {
     favBtn.onclick = (e) => toggleFavorite(productId, e);
     favBtn.title = active ? 'Hapus dari Favorit' : 'Simpan ke Favorit';
     favBtn.className = active
-        ? 'w-14 flex-shrink-0 bg-red-50 border-2 border-red-400 text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95'
-        : 'w-14 flex-shrink-0 bg-white border-2 border-gray-200 hover:border-red-300 text-gray-400 hover:text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95';
+        ? 'w-12 h-12 sm:w-14 sm:h-auto sm:self-stretch flex-shrink-0 bg-red-50 border-2 border-red-400 text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95'
+        : 'w-12 h-12 sm:w-14 sm:h-auto sm:self-stretch flex-shrink-0 bg-white border-2 border-gray-200 hover:border-red-300 text-gray-400 hover:text-red-500 rounded-xl transition-all flex items-center justify-center active:scale-95';
     favBtn.innerHTML = `<i class="${active ? 'fa-solid' : 'fa-regular'} fa-heart text-xl pointer-events-none"></i>`;
 }
 
@@ -1600,12 +1600,35 @@ function getTotalPrice() {
     return cart.reduce((total, item) => total + (item.price * item.qty), 0);
 }
 
-function triggerFlyToCartAnimation(sourceImg) {
-    const cartBtn = document.getElementById('cart-btn');
-    if (!cartBtn || !sourceImg) return;
+function getVisibleHeaderTarget(preferredId) {
+    const preferred = document.getElementById(preferredId);
+    if (preferred && preferred.offsetParent !== null) {
+        return preferred;
+    }
+    const authBtn = document.getElementById('header-auth-btn');
+    if (authBtn && authBtn.offsetParent !== null) {
+        return authBtn;
+    }
+    return preferred || authBtn || null;
+}
+
+function replayAnimClass(el, className, duration = 600) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+    setTimeout(() => el.classList.remove(className), duration);
+}
+
+function triggerFlyToCartAnimation(sourceImg, clickedBtn) {
+    if (clickedBtn) {
+        replayAnimClass(clickedBtn, 'animate-btn-pop', 360);
+    }
+    const targetBtn = getVisibleHeaderTarget('cart-btn');
+    if (!targetBtn || !sourceImg) return;
 
     const imgRect = sourceImg.getBoundingClientRect();
-    const cartRect = cartBtn.getBoundingClientRect();
+    const cartRect = targetBtn.getBoundingClientRect();
 
     const flyingEl = document.createElement('img');
     flyingEl.src = sourceImg.src;
@@ -1636,12 +1659,7 @@ function triggerFlyToCartAnimation(sourceImg) {
     setTimeout(() => {
         flyingEl.remove();
 
-        cartBtn.classList.remove('animate-cart-bounce');
-        void cartBtn.offsetWidth;
-        cartBtn.classList.add('animate-cart-bounce');
-        setTimeout(() => {
-            cartBtn.classList.remove('animate-cart-bounce');
-        }, 600);
+        replayAnimClass(targetBtn, 'animate-cart-bounce', 600);
 
         const counterElement = document.getElementById('cart-count');
         if (counterElement) {
@@ -1651,6 +1669,50 @@ function triggerFlyToCartAnimation(sourceImg) {
             }, 250);
         }
     }, 750);
+}
+
+function triggerFlyToFavAnimation(sourceBtn, added) {
+    if (!sourceBtn) return;
+    if (added) {
+        replayAnimClass(sourceBtn, 'animate-heart-pop', 500);
+    } else {
+        replayAnimClass(sourceBtn, 'animate-btn-pop', 350);
+        return;
+    }
+
+    const targetBtn = getVisibleHeaderTarget('header-fav-btn');
+    if (!targetBtn) return;
+
+    const srcRect = sourceBtn.getBoundingClientRect();
+    const targetRect = targetBtn.getBoundingClientRect();
+
+    const flyingHeart = document.createElement('i');
+    flyingHeart.className = 'fa-solid fa-heart flying-heart-icon';
+    flyingHeart.style.top = `${srcRect.top + (srcRect.height / 2) - 10}px`;
+    flyingHeart.style.left = `${srcRect.left + (srcRect.width / 2) - 10}px`;
+    flyingHeart.style.opacity = '1';
+    flyingHeart.style.transform = 'scale(1.1)';
+    document.body.appendChild(flyingHeart);
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            flyingHeart.style.top = `${targetRect.top + (targetRect.height / 2) - 10}px`;
+            flyingHeart.style.left = `${targetRect.left + (targetRect.width / 2) - 10}px`;
+            flyingHeart.style.opacity = '0.25';
+            flyingHeart.style.transform = 'scale(0.55) translateY(-8px)';
+        });
+    });
+
+    setTimeout(() => {
+        flyingHeart.remove();
+        replayAnimClass(targetBtn, 'animate-heart-pop', 500);
+
+        const favBadge = document.getElementById('fav-count');
+        if (favBadge) {
+            favBadge.classList.add('scale-150');
+            setTimeout(() => favBadge.classList.remove('scale-150'), 250);
+        }
+    }, 650);
 }
 
 function addToCart(productKeyOrId, event, quantity = 1, openDrawerAfter = false) {
@@ -1690,8 +1752,11 @@ function addToCart(productKeyOrId, event, quantity = 1, openDrawerAfter = false)
         sourceImg = document.querySelector(`img[src*="${product.image}"]`);
     }
 
+    const clickedBtn = event && event.target ? event.target.closest('button') : null;
     if (sourceImg && !openDrawerAfter) {
-        triggerFlyToCartAnimation(sourceImg);
+        triggerFlyToCartAnimation(sourceImg, clickedBtn);
+    } else if (clickedBtn) {
+        replayAnimClass(clickedBtn, 'animate-btn-pop', 360);
     }
 
     if (existingIndex > -1) {
@@ -2394,13 +2459,21 @@ function toggleFavorite(productId, event) {
     }
     saveFavorites(list);
 
+    const clickedHeartBtn = event && event.target ? event.target.closest('button') : null;
     const product = PRODUCTS_CATALOG.find(p => p.id === productId);
+    if (clickedHeartBtn) {
+        triggerFlyToFavAnimation(clickedHeartBtn, added);
+    }
     renderProductGrid();
     renderFavoritesDrawer();
     renderProfileDropdown();
     updateHeaderFavBadge();
     if (currentProductId === productId) {
         syncDetailFavoriteBtn(productId);
+        const detailFavBtn = document.getElementById('detail-fav-btn');
+        if (detailFavBtn && added) {
+            replayAnimClass(detailFavBtn, 'animate-heart-pop', 500);
+        }
     }
 
     if (product) {
