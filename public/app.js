@@ -455,6 +455,13 @@ function renderProfileDropdown() {
                         </span>
                         <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                     </a>
+                    <button type="button" onclick="closeProfileDropdown(); toggleChatAdminWidget(true);" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition text-left">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-headset w-4 text-center text-brand-blue"></i>
+                            <span>Chat Admin</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
+                    </button>
                 `}
                 <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
