@@ -497,6 +497,14 @@ function handleStoreLogout() {
     updateHeaderAuthUI();
     renderPromoSpotlightSection();
     renderProductGrid();
+    const chatFab = document.getElementById('chat-admin-fab');
+    if (chatFab) {
+        const liftFab = currentView === 'product' && !isStaffSession();
+        chatFab.classList.toggle('bottom-20', liftFab);
+        chatFab.classList.toggle('sm:bottom-5', liftFab);
+        chatFab.classList.toggle('bottom-5', !liftFab);
+    }
+
     if (currentView === 'product' && currentProductId) {
         renderProductDetail(currentProductId);
     }
@@ -594,6 +602,14 @@ function renderActiveView() {
     const navHomeLink = document.getElementById('nav-home-link');
 
     updateHeaderAuthUI();
+
+    const chatFab = document.getElementById('chat-admin-fab');
+    if (chatFab) {
+        const liftFab = currentView === 'product' && !isStaffSession();
+        chatFab.classList.toggle('bottom-20', liftFab);
+        chatFab.classList.toggle('sm:bottom-5', liftFab);
+        chatFab.classList.toggle('bottom-5', !liftFab);
+    }
 
     if (currentView === 'product' && currentProductId) {
         homeView.classList.add('hidden');
@@ -1201,6 +1217,7 @@ function renderProductDetail(product) {
     const detailFavBtn = document.getElementById('detail-fav-btn');
     const actionsWrapper = document.getElementById('detail-actions-wrapper');
     const qtyRow = document.getElementById('detail-qty-row');
+    const buttonsRow = document.getElementById('detail-buttons-row');
 
     if (actionsWrapper) {
         actionsWrapper.classList.toggle('flex', staffMode);
@@ -1212,6 +1229,10 @@ function renderProductDetail(product) {
     if (qtyRow) {
         qtyRow.classList.toggle('mb-0', staffMode);
         qtyRow.classList.toggle('mb-3.5', !staffMode);
+    }
+    if (buttonsRow) {
+        const mobileFixedClasses = ['fixed', 'bottom-0', 'left-0', 'right-0', 'z-30', 'bg-white', 'border-t', 'border-gray-200', 'px-4', 'py-2.5', 'shadow-[0_-4px_20px_rgba(0,0,0,0.08)]'];
+        mobileFixedClasses.forEach(cls => buttonsRow.classList.toggle(cls, !staffMode));
     }
 
     if (addBtn) {
@@ -2213,7 +2234,15 @@ async function checkoutCart() {
         }
 
         await fetchProductsFromAPI(false);
-        if (currentView === 'product' && currentProductId) {
+        const chatFab = document.getElementById('chat-admin-fab');
+    if (chatFab) {
+        const liftFab = currentView === 'product' && !isStaffSession();
+        chatFab.classList.toggle('bottom-20', liftFab);
+        chatFab.classList.toggle('sm:bottom-5', liftFab);
+        chatFab.classList.toggle('bottom-5', !liftFab);
+    }
+
+    if (currentView === 'product' && currentProductId) {
             loadAndRenderProductDetail(currentProductId);
         }
     } catch (err) {
