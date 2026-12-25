@@ -1894,11 +1894,11 @@ function renderDashTransactionsHTML() {
                     <h2 class="text-lg font-bold text-brand-darkblue">Daftar Transaksi &amp; Pesanan</h2>
                     <p class="text-xs text-gray-400">Kelola status pesanan toko online dan transaksi kasir</p>
                 </div>
-                <div class="flex flex-wrap gap-1.5 bg-gray-50 p-1 rounded-full border border-gray-100">
+                <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 bg-gray-50 p-1 rounded-full border border-gray-100 max-w-full">
                     ${filters.map(f => {
                         const count = f === 'Semua' ? TRANSACTIONS_LIST.length : TRANSACTIONS_LIST.filter(t => t.status === f).length;
                         return `
-                        <button type="button" onclick="dashTxnFilter = '${f}'; renderDashboardTabContent();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${
+                        <button type="button" onclick="dashTxnFilter = '${f}'; renderDashboardTabContent();" class="whitespace-nowrap flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${
                             dashTxnFilter === f ? 'bg-brand-blue text-white shadow-sm' : 'text-gray-500 hover:text-brand-darkblue'
                         }">${f} <span class="text-[10px] ${dashTxnFilter === f ? 'bg-white/20 text-white' : 'bg-gray-200/80 text-gray-600'} px-1.5 py-0.5 rounded-full">${count}</span></button>
                     `; }).join('')}
