@@ -2305,6 +2305,13 @@ function initHeroBgFader() {
             dot.classList.toggle('w-2', !active);
             dot.classList.toggle('bg-brand-blue/35', !active);
         });
+        const highlightText = document.getElementById('hero-highlight-text');
+        if (highlightText) {
+            const isBlueBg = (slides[currentIndex]?.getAttribute('src') || '').includes('blue');
+            highlightText.classList.toggle('text-brand-yellow', isBlueBg);
+            highlightText.classList.toggle('drop-shadow-sm', isBlueBg);
+            highlightText.classList.toggle('text-brand-blue', !isBlueBg);
+        }
     }
 
     function startTimer() {
