@@ -284,12 +284,15 @@ function syncAdminViewFromHash() {
     const loginView = document.getElementById('login-view');
     const dashboardShell = document.getElementById('dashboard-shell');
 
-    if (!currentUser || !RBAC_PERMISSIONS[currentUser.role]) {
-        dashboardShell.classList.add('hidden');
-        loginView.classList.remove('hidden');
-        document.title = 'Masuk Dashboard - Five Mart';
-        const errBox = document.getElementById('login-error');
-        if (errBox) errBox.classList.add('hidden');
+    if (!currentUser) {
+        if (dashboardShell) dashboardShell.classList.add('hidden');
+        if (loginView) loginView.classList.add('hidden');
+        window.location.href = '/login?redirect=/admin%23dashboard';
+        return;
+    }
+
+    if (!RBAC_PERMISSIONS[currentUser.role]) {
+        window.location.href = '/';
         return;
     }
 
@@ -453,9 +456,10 @@ function logoutUser() {
     TRANSACTIONS_LIST = [];
     RETURNS_LIST = [];
     USERS_LIST = [];
-    history.replaceState(null, '', '#login');
     showToast('Anda telah keluar dari dashboard.', 'Logout Berhasil');
-    syncAdminViewFromHash();
+    setTimeout(() => {
+        window.location.href = '/login';
+    }, 350);
 }
 
 // ==================== DASHBOARD SHELL & RBAC NAVIGATION ====================
@@ -491,6 +495,10 @@ function renderDashboardHeaderAndNav() {
     }
     if (userNameEl) userNameEl.textContent = currentUser.name;
     if (userRoleTextEl) userRoleTextEl.textContent = perm.label;
+    const menuNameEl = document.getElementById('dash-menu-name');
+    const menuRoleEl = document.getElementById('dash-menu-role');
+    if (menuNameEl) menuNameEl.textContent = currentUser.name;
+    if (menuRoleEl) menuRoleEl.textContent = perm.label;
     if (welcomeNameEl) welcomeNameEl.textContent = currentUser.name;
     if (rbacSubtitleEl) rbacSubtitleEl.textContent = perm.description;
     if (dateEl) dateEl.textContent = getNowDateTime().fullDate;
@@ -586,10 +594,37 @@ function toggleMobileDashNav(forceState) {
     }
 }
 
-function toggleDashNotifications() {
+function toggleDashNotifications(event) {
+    if (event) event.stopPropagation();
+    const profileDropdown = document.getElementById('dash-profile-dropdown');
+    if (profileDropdown) profileDropdown.classList.add('hidden');
     const dropdown = document.getElementById('dash-notif-dropdown');
     if (dropdown) dropdown.classList.toggle('hidden');
 }
+
+function toggleDashProfileMenu(event) {
+    if (event) event.stopPropagation();
+    const notifDropdown = document.getElementById('dash-notif-dropdown');
+    if (notifDropdown) notifDropdown.classList.add('hidden');
+    const dropdown = document.getElementById('dash-profile-dropdown');
+    if (dropdown) dropdown.classList.toggle('hidden');
+}
+
+document.addEventListener('click', (e) => {
+    const profileDropdown = document.getElementById('dash-profile-dropdown');
+    const profileBtn = document.getElementById('dash-profile-btn');
+    if (profileDropdown && !profileDropdown.classList.contains('hidden')) {
+        if (!profileDropdown.contains(e.target) && (!profileBtn || !profileBtn.contains(e.target))) {
+            profileDropdown.classList.add('hidden');
+        }
+    }
+    const notifDropdown = document.getElementById('dash-notif-dropdown');
+    if (notifDropdown && !notifDropdown.classList.contains('hidden')) {
+        if (!notifDropdown.contains(e.target) && !e.target.closest('[onclick*="toggleDashNotifications"]')) {
+            notifDropdown.classList.add('hidden');
+        }
+    }
+});
 
 function renderDashboardNotifications() {
     const dot = document.getElementById('dash-notif-dot');

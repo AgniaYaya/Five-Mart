@@ -369,6 +369,13 @@ function renderProfileDropdown() {
                     </span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                 </a>
+                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-moon text-brand-blue"></i>
+                        <span data-theme-label>Mode Gelap</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
+                </button>
             </div>
         `;
         return;
@@ -429,6 +436,13 @@ function renderProfileDropdown() {
                         <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                     </a>
                 `}
+                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-brand-lightblue hover:text-brand-blue transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-moon w-4 text-center text-brand-blue"></i>
+                        <span data-theme-label>Mode Gelap</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
+                </button>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-100">
@@ -722,17 +736,17 @@ function renderPromoSpotlightSection() {
         voucherGrid.innerHTML = PROMO_VOUCHERS.map((v, idx) => {
             const isClaimed = activePromoCode === v.code;
             return `
-                <div class="promo-card-pop bg-white/95 text-brand-darkblue rounded-2xl p-4 shadow-md flex items-center justify-between gap-3 border border-white/60 hover:border-brand-yellow" style="animation-delay: ${idx * 90}ms">
+                <div class="promo-card-pop min-w-[235px] md:min-w-0 snap-start bg-white/95 text-brand-darkblue rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-md flex items-center justify-between gap-2.5 sm:gap-3 border border-white/60 hover:border-brand-yellow flex-shrink-0" style="animation-delay: ${idx * 90}ms">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 mb-1">
-                            <span class="px-2 py-0.5 rounded-full bg-brand-yellow text-brand-darkblue text-[10px] font-extrabold">${escapeHtml(v.badge)}</span>
-                            <span class="text-[11px] font-extrabold text-brand-blue tracking-wide">${escapeHtml(v.code)}</span>
+                        <div class="flex items-center gap-1.5 mb-0.5 sm:mb-1">
+                            <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-brand-yellow text-brand-darkblue text-[9px] sm:text-[10px] font-extrabold">${escapeHtml(v.badge)}</span>
+                            <span class="text-[10px] sm:text-[11px] font-extrabold text-brand-blue tracking-wide">${escapeHtml(v.code)}</span>
                         </div>
-                        <p class="text-sm font-extrabold leading-tight">${escapeHtml(v.title)}</p>
-                        <p class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(v.desc)}</p>
+                        <p class="text-xs sm:text-sm font-extrabold leading-tight truncate">${escapeHtml(v.title)}</p>
+                        <p class="text-[10px] sm:text-[11px] text-gray-500 mt-0.5 truncate">${escapeHtml(v.desc)}</p>
                     </div>
                     ${!staffMode ? `
-                        <button type="button" onclick="${isClaimed ? 'openCartDrawer()' : `claimPromoVoucher('${v.code}')`}" class="px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0 transition active:scale-95 ${
+                        <button type="button" onclick="${isClaimed ? 'openCartDrawer()' : `claimPromoVoucher('${v.code}')`}" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold flex-shrink-0 transition active:scale-95 ${
                             isClaimed
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                                 : 'bg-brand-blue hover:bg-brand-darkblue text-white shadow-sm'
@@ -761,21 +775,21 @@ function renderPromoSpotlightSection() {
                 ? `Hemat ${formatRupiah(disc.savings)} (-${disc.percent}%)`
                 : (isBestsellerProduct(p) ? `Terlaris • ${p.soldText || 'Populer'}` : `Stok ${p.stock} • Harga Spesial`);
             return `
-                <div class="group promo-card-pop bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 flex items-center gap-3 text-white hover:bg-white/25 hover:border-brand-yellow/70" style="animation-delay: ${(idx + 3) * 90}ms">
-                    <a href="#product/${p.id}" onclick="navigateToProduct('${p.id}', event)" class="w-16 h-16 rounded-xl bg-white p-1.5 flex-shrink-0 flex items-center justify-center shadow-sm overflow-hidden">
+                <div class="group promo-card-pop min-w-[245px] sm:min-w-0 snap-start bg-white/15 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 text-white hover:bg-white/25 hover:border-brand-yellow/70 flex-shrink-0" style="animation-delay: ${(idx + 3) * 90}ms">
+                    <a href="#product/${p.id}" onclick="navigateToProduct('${p.id}', event)" class="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl bg-white p-1 sm:p-1.5 flex-shrink-0 flex items-center justify-center shadow-sm overflow-hidden">
                         <img src="${normalizeImagePath(p.image)}" alt="${escapeHtml(p.name)}" class="max-h-full object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
                     </a>
                     <div class="min-w-0 flex-1">
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-brand-yellow text-brand-darkblue text-[10px] font-extrabold mb-1">${escapeHtml(tag)}</span>
+                        <span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-full bg-brand-yellow text-brand-darkblue text-[9px] sm:text-[10px] font-extrabold mb-0.5 sm:mb-1 truncate max-w-full">${escapeHtml(tag)}</span>
                         <a href="#product/${p.id}" onclick="navigateToProduct('${p.id}', event)" class="block text-xs sm:text-sm font-bold truncate hover:underline">${escapeHtml(p.name)}</a>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-sm font-extrabold text-brand-yellow">${formatRupiah(p.price)}</span>
-                            ${disc.hasDiscount ? `<span class="text-[11px] text-blue-200 line-through">${formatRupiah(p.originalPrice)}</span>` : ''}
+                        <div class="flex items-center gap-1.5 sm:gap-2 mt-0.5">
+                            <span class="text-xs sm:text-sm font-extrabold text-brand-yellow">${formatRupiah(p.price)}</span>
+                            ${disc.hasDiscount ? `<span class="text-[10px] sm:text-[11px] text-blue-200 line-through">${formatRupiah(p.originalPrice)}</span>` : ''}
                         </div>
                     </div>
                     ${!staffMode ? `
-                        <button type="button" onclick="addToCart('${p.id}', event)" class="w-9 h-9 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue flex items-center justify-center flex-shrink-0 shadow-sm transition active:scale-95" title="Tambah ke Keranjang">
-                            <i class="fa-solid fa-cart-plus text-sm"></i>
+                        <button type="button" onclick="addToCart('${p.id}', event)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue flex items-center justify-center flex-shrink-0 shadow-sm transition active:scale-95" title="Tambah ke Keranjang">
+                            <i class="fa-solid fa-cart-plus text-xs sm:text-sm"></i>
                         </button>
                     ` : ''}
                 </div>
@@ -837,7 +851,7 @@ function renderProductGridSkeleton(count = 4) {
     const grid = document.getElementById('products-grid');
     if (!grid) return;
     grid.innerHTML = Array.from({ length: count }).map(() => `
-        <div class="product-swipe-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
             <div class="aspect-square skeleton-shimmer"></div>
             <div class="p-4 sm:p-5 space-y-3">
                 <div class="h-3 w-24 rounded-full skeleton-shimmer"></div>
@@ -925,17 +939,17 @@ function renderProductGrid() {
     grid.innerHTML = filtered.map((product, index) => {
         const disc = getDiscountInfo(product);
         const badgeHtml = product.cardBadge
-            ? `<div class="absolute top-3 left-3 ${product.cardBadge.className} text-xs font-bold px-2.5 py-1 rounded-md shadow">${escapeHtml(product.cardBadge.text)}</div>`
+            ? `<div class="absolute top-2 left-2 sm:top-3 sm:left-3 ${product.cardBadge.className} text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md shadow">${escapeHtml(product.cardBadge.text)}</div>`
             : disc.hasDiscount
-            ? `<div class="absolute top-3 left-3 bg-brand-yellow text-brand-darkblue text-xs font-bold px-2.5 py-1 rounded-md shadow">-${disc.percent}%</div>`
+            ? `<div class="absolute top-2 left-2 sm:top-3 sm:left-3 bg-brand-yellow text-brand-darkblue text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md shadow">-${disc.percent}%</div>`
             : '';
 
         const showStrike = product.originalPrice && product.showOriginalOnCard !== false;
         const originalPriceHtml = showStrike
-            ? `<span class="text-xs text-gray-400 line-through block sm:inline sm:ml-2">${formatRupiah(product.originalPrice)}</span>`
+            ? `<span class="text-[10px] sm:text-xs text-gray-400 line-through block sm:inline sm:ml-2">${formatRupiah(product.originalPrice)}</span>`
             : '';
         const savingsChipHtml = disc.hasDiscount
-            ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-red-50 text-red-600 text-[10px] font-bold">Hemat ${formatRupiah(disc.savings)}</span>`
+            ? `<span class="inline-block mt-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-red-50 text-red-600 text-[9px] sm:text-[10px] font-bold">Hemat ${formatRupiah(disc.savings)}</span>`
             : '';
 
         const outOfStock = Number(product.stock) <= 0;
@@ -943,40 +957,40 @@ function renderProductGrid() {
         const staffMode = isStaffSession();
 
         return `
-            <div class="product-swipe-card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${index * 45}ms">
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${index * 45}ms">
                 ${!staffMode ? `
-                <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
-                    <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-base pointer-events-none"></i>
+                <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
+                    <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-xs sm:text-base pointer-events-none"></i>
                 </button>` : ''}
                 <a href="#product/${product.id}" onclick="navigateToProduct('${product.id}', event)" class="block cursor-pointer flex-grow flex flex-col relative z-10">
-                    <div class="relative overflow-hidden aspect-square bg-gray-50 p-4 product-img-stage">
+                    <div class="relative overflow-hidden aspect-square bg-gray-50 p-2.5 sm:p-4 product-img-stage">
                         <img src="${normalizeImagePath(product.image)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
                         ${badgeHtml}
                     </div>
-                    <div class="p-4 sm:p-5 flex flex-col flex-grow">
-                        <p class="text-xs text-gray-400 mb-1">${escapeHtml(product.category)}</p>
-                        <h3 class="text-sm sm:text-base font-semibold text-gray-900 mb-1.5 line-clamp-2 group-hover:text-brand-blue transition-colors">${escapeHtml(product.name)}</h3>
-                        <div class="flex items-center gap-1.5 text-[11px] text-gray-500 mt-auto">
-                            <i class="fa-solid fa-star text-brand-yellow text-[10px]"></i>
+                    <div class="p-2.5 sm:p-4 flex flex-col flex-grow">
+                        <p class="text-[10px] sm:text-xs text-gray-400 mb-0.5 sm:mb-1 truncate">${escapeHtml(product.category)}</p>
+                        <h3 class="text-xs sm:text-sm font-semibold text-gray-900 mb-1 sm:mb-1.5 line-clamp-2 group-hover:text-brand-blue transition-colors leading-snug">${escapeHtml(product.name)}</h3>
+                        <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-gray-500 mt-auto">
+                            <i class="fa-solid fa-star text-brand-yellow text-[9px] sm:text-[10px]"></i>
                             <span class="font-bold text-gray-700">${Number(product.rating || 5).toFixed(1)}</span>
                             <span>&bull;</span>
-                            <span>${escapeHtml(product.soldText || 'Terjual 50+')}</span>
+                            <span class="truncate">${escapeHtml(product.soldText || 'Terjual 50+')}</span>
                         </div>
                     </div>
                 </a>
-                <div class="px-4 pb-4 sm:px-5 sm:pb-5 relative z-10">
-                    <div class="mb-4">
-                        <span class="text-lg sm:text-xl font-bold text-brand-blue">${formatRupiah(product.price)}</span>
+                <div class="px-2.5 pb-2.5 sm:px-4 sm:pb-4 relative z-10">
+                    <div class="mb-2.5 sm:mb-3.5">
+                        <span class="text-sm sm:text-lg font-bold text-brand-blue">${formatRupiah(product.price)}</span>
                         ${originalPriceHtml}
                         ${savingsChipHtml}
                     </div>
                     ${staffMode ? `
-                    <a href="/admin#dashboard/products" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2.5 px-3 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm text-xs sm:text-sm">
+                    <a href="/admin#dashboard/products" class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white font-semibold py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-200 flex justify-center items-center gap-1.5 sm:gap-2 active:scale-95 shadow-sm text-[11px] sm:text-sm">
                         <i class="fa-solid fa-sliders"></i>
-                        <span>Kelola di Dashboard</span>
+                        <span>Kelola</span>
                     </a>` : `
-                    <button type="button" onclick="addToCart('${product.id}', event)" ${outOfStock ? 'disabled' : ''} class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white disabled:opacity-50 disabled:cursor-not-allowed font-semibold py-2.5 px-3 rounded-xl transition-all duration-200 flex justify-center items-center gap-2 active:scale-95 shadow-sm text-xs sm:text-sm">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <button type="button" onclick="addToCart('${product.id}', event)" ${outOfStock ? 'disabled' : ''} class="w-full bg-brand-lightblue hover:bg-brand-blue text-brand-blue hover:text-white disabled:opacity-50 disabled:cursor-not-allowed font-semibold py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-200 flex justify-center items-center gap-1.5 sm:gap-2 active:scale-95 shadow-sm text-xs sm:text-sm">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                         <span class="sm:hidden">${outOfStock ? 'Habis' : 'Tambah'}</span>
                         <span class="hidden sm:inline">${outOfStock ? 'Stok Habis' : 'Tambah ke Keranjang'}</span>
                     </button>`}

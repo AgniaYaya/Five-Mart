@@ -143,7 +143,7 @@ async function handleStandaloneLogin(event) {
         saveSession(data.token, data.user);
         showAuthToast(`Selamat datang, ${data.user.name}!`, 'Login Berhasil');
         setTimeout(() => {
-            if (['admin', 'kasir'].includes(data.user.role)) {
+            if (['admin', 'kasir', 'penjual'].includes(data.user.role)) {
                 window.location.href = '/admin#dashboard';
             } else {
                 const params = new URLSearchParams(window.location.search);

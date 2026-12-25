@@ -199,6 +199,10 @@
                     ? 'fa-solid fa-sun text-brand-yellow text-sm sm:text-base'
                     : 'fa-solid fa-moon text-sm sm:text-base';
             }
+            const label = btn.querySelector('[data-theme-label]');
+            if (label) {
+                label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+            }
             btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
             btn.setAttribute('title', isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap');
         });
