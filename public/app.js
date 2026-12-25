@@ -329,13 +329,16 @@ function renderProfileDropdown() {
 
     if (!currentSessionUser) {
         dropdown.innerHTML = `
-            <div class="bg-gradient-to-r from-brand-blue to-brand-darkblue p-4 text-white flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm text-brand-yellow flex items-center justify-center flex-shrink-0 border border-white/20">
+            <div class="bg-gradient-to-r from-brand-blue to-brand-darkblue p-3.5 sm:p-4 text-white flex items-center gap-2.5 sm:gap-3">
+                <button type="button" onclick="closeProfileDropdown()" aria-label="Tutup Menu Akun" title="Kembali" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition flex-shrink-0 active:scale-95">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </button>
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 backdrop-blur-sm text-brand-yellow flex items-center justify-center flex-shrink-0 border border-white/20">
                     <i class="fa-regular fa-user text-lg"></i>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-sm font-bold leading-tight">Halo, Sobat Five Mart!</p>
-                    <p class="text-[11px] text-blue-100 mt-0.5">Masuk untuk belanja lebih praktis</p>
+                    <p class="text-sm font-bold leading-tight truncate">Halo, Sobat Five Mart!</p>
+                    <p class="text-[11px] text-blue-100 mt-0.5 truncate">Masuk untuk belanja lebih praktis</p>
                 </div>
             </div>
 
@@ -396,8 +399,11 @@ function renderProfileDropdown() {
     const savedAvatar = getSavedUserAvatar(u);
 
     dropdown.innerHTML = `
-        <div class="bg-gradient-to-r from-brand-blue to-brand-darkblue p-4 text-white flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-brand-yellow text-brand-darkblue font-extrabold text-base flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-blue to-brand-darkblue p-3.5 sm:p-4 text-white flex items-center gap-2.5 sm:gap-3">
+            <button type="button" onclick="closeProfileDropdown()" aria-label="Tutup Menu Akun" title="Kembali" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition flex-shrink-0 active:scale-95">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-brand-yellow text-brand-darkblue font-extrabold text-base flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden">
                 ${savedAvatar
                     ? `<img src="${savedAvatar}" alt="Avatar" class="w-full h-full object-cover">`
                     : escapeHtml((u.name || u.username || 'U').charAt(0).toUpperCase())}
