@@ -63,21 +63,13 @@
 
             <!-- Right Sign Up Form Panel (Pembeli Only) -->
             <div class="p-5 sm:p-8 md:p-9 flex flex-col justify-center">
-                <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center mb-5">
                     <a href="/" class="flex items-center gap-2">
                         <div class="w-9 h-9 bg-brand-blue rounded-xl flex items-center justify-center shadow-md transform rotate-3">
                             <span class="text-brand-yellow font-extrabold text-lg -rotate-3">5</span>
                         </div>
                         <span class="font-bold text-xl tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
                     </a>
-                    <div class="flex items-center gap-2.5">
-                        <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="w-8 h-8 rounded-full bg-gray-100 hover:bg-brand-lightblue text-gray-600 hover:text-brand-blue flex items-center justify-center transition active:scale-95" aria-label="Ganti Mode Gelap/Terang" title="Beralih ke Mode Gelap">
-                            <i class="fa-solid fa-moon text-xs"></i>
-                        </button>
-                        <a href="/" class="text-xs font-semibold text-gray-500 hover:text-brand-blue flex items-center gap-1.5 transition active:scale-95">
-                            <i class="fa-solid fa-arrow-left"></i> Ke Toko
-                        </a>
-                    </div>
                 </div>
 
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-darkblue">Buat Akun</h1>
@@ -128,6 +120,11 @@
                         Daftar Akun
                     </button>
                 </form>
+
+                <a href="/" class="mt-4 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-500 hover:text-brand-blue py-2 rounded-xl hover:bg-gray-50 transition active:scale-95">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Ke Toko</span>
+                </a>
             </div>
         </div>
     </section>
