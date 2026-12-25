@@ -195,14 +195,15 @@
     <div id="storefront-shell" class="flex flex-col min-h-screen">
 
         <!-- Staff Preview Banner (Visible only when Admin/Kasir visits storefront) -->
-        <div id="staff-preview-bar" class="hidden bg-brand-darkblue text-white text-xs py-2 px-4 border-b border-blue-800">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-                <span class="flex items-center gap-2 font-medium text-blue-100">
-                    <i class="fa-solid fa-eye text-brand-yellow"></i>
-                    <span>Mode Pratinjau Staf (<strong id="staff-preview-role" class="text-white">Admin</strong>) • Tampilan katalog toko</span>
+        <div id="staff-preview-bar" class="hidden bg-brand-darkblue text-white text-xs py-2 px-3.5 sm:px-4 border-b border-blue-800">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 sm:gap-2 font-medium text-blue-100 min-w-0 truncate">
+                    <i class="fa-solid fa-eye text-brand-yellow flex-shrink-0"></i>
+                    <span class="truncate">Mode Pratinjau <span class="hidden sm:inline">Staf </span>(<strong id="staff-preview-role" class="text-white">Admin</strong>)<span class="hidden sm:inline"> &bull; Tampilan katalog toko</span></span>
                 </span>
-                <a href="/admin#dashboard" class="px-3 py-1 rounded-full bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold transition text-[11px] flex items-center gap-1">
-                    <i class="fa-solid fa-chart-line"></i> Kembali ke Dashboard
+                <a href="/admin#dashboard" class="flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold transition text-[11px] flex items-center gap-1">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span><span class="hidden sm:inline">Kembali ke </span>Dashboard</span>
                 </a>
             </div>
         </div>
@@ -514,8 +515,8 @@
                                 <p id="detail-description" class="text-gray-600 text-xs sm:text-sm leading-relaxed text-justify"></p>
                             </div>
 
-                            <div class="mt-auto">
-                                <div class="flex items-center flex-wrap gap-2.5 sm:gap-4 mb-3.5 sm:mb-4">
+                            <div id="detail-actions-wrapper" class="mt-auto">
+                                <div id="detail-qty-row" class="flex items-center flex-wrap gap-2 sm:gap-4 mb-3.5 sm:mb-4">
                                     <span class="text-gray-700 font-medium text-xs sm:text-sm">Atur Jumlah:</span>
                                     <div class="flex items-center border-2 border-gray-200 rounded-xl bg-white w-28 sm:w-32">
                                         <button type="button" onclick="changeDetailQty(-1)" class="w-9 h-9 sm:w-10 sm:h-10 text-gray-500 hover:text-brand-blue hover:bg-gray-50 rounded-l-xl transition flex items-center justify-center font-bold text-lg sm:text-xl" aria-label="Kurangi jumlah">-</button>

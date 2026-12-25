@@ -1199,14 +1199,32 @@ function renderProductDetail(product) {
     const staffMode = isStaffSession();
     const detailChatBtn = document.getElementById('detail-chat-admin-btn');
     const detailFavBtn = document.getElementById('detail-fav-btn');
+    const actionsWrapper = document.getElementById('detail-actions-wrapper');
+    const qtyRow = document.getElementById('detail-qty-row');
+
+    if (actionsWrapper) {
+        actionsWrapper.classList.toggle('flex', staffMode);
+        actionsWrapper.classList.toggle('items-center', staffMode);
+        actionsWrapper.classList.toggle('justify-between', staffMode);
+        actionsWrapper.classList.toggle('gap-2', staffMode);
+        actionsWrapper.classList.toggle('sm:block', staffMode);
+    }
+    if (qtyRow) {
+        qtyRow.classList.toggle('mb-0', staffMode);
+        qtyRow.classList.toggle('mb-3.5', !staffMode);
+    }
 
     if (addBtn) {
         if (staffMode) {
             addBtn.disabled = false;
+            addBtn.title = 'Kelola Produk di Dashboard';
+            addBtn.setAttribute('aria-label', 'Kelola Produk di Dashboard');
             addBtn.innerHTML = '<i class="fa-solid fa-sliders text-lg"></i><span class="hidden sm:inline">Kelola Produk di Dashboard</span>';
             addBtn.onclick = () => { window.location.href = '/admin#dashboard/products'; };
         } else {
             addBtn.disabled = outOfStock;
+            addBtn.title = 'Masukkan Keranjang';
+            addBtn.setAttribute('aria-label', 'Masukkan Keranjang');
             addBtn.innerHTML = '<i class="fa-solid fa-cart-plus text-lg"></i><span class="hidden sm:inline">Masukkan Keranjang</span>';
             addBtn.onclick = (e) => addToCart(product.id, e, detailQty);
         }
