@@ -670,9 +670,9 @@ function updateSpotlightPillsUI() {
     document.querySelectorAll('.spotlight-pill').forEach(btn => {
         const isActive = btn.dataset.spotlight === activeSpotlight;
         if (isActive) {
-            btn.className = 'spotlight-pill px-4 py-2 rounded-full text-xs font-bold bg-brand-blue text-white shadow-sm transition active:scale-95 inline-flex items-center gap-1.5';
+            btn.className = 'spotlight-pill whitespace-nowrap flex-shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold bg-brand-blue text-white shadow-sm transition active:scale-95 inline-flex items-center justify-center gap-1.5';
         } else {
-            btn.className = 'spotlight-pill px-4 py-2 rounded-full text-xs font-bold bg-white border border-gray-200 text-gray-600 hover:border-brand-blue hover:text-brand-blue transition active:scale-95 inline-flex items-center gap-1.5';
+            btn.className = 'spotlight-pill whitespace-nowrap flex-shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold bg-white border border-gray-200 text-gray-600 hover:border-brand-blue hover:text-brand-blue transition active:scale-95 inline-flex items-center justify-center gap-1.5';
         }
     });
 }
@@ -2527,8 +2527,8 @@ function closeFooterInfoModal() {
 
 // ==================== CATEGORY & PRODUCT SWIPE ANIMATIONS ====================
 
-function initCategoryAutoScroll() {
-    const container = document.getElementById('category-scroll-container');
+function attachHorizontalAutoScroll(containerId, step = 180, intervalMs = 2600) {
+    const container = document.getElementById(containerId);
     if (!container || container.dataset.autoScrollInit === 'true') return;
     container.dataset.autoScrollInit = 'true';
 
@@ -2552,8 +2552,13 @@ function initCategoryAutoScroll() {
         } else if (container.scrollLeft <= 2) {
             direction = 1;
         }
-        container.scrollBy({ left: direction * 180, behavior: 'smooth' });
-    }, 2600);
+        container.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }, intervalMs);
+}
+
+function initCategoryAutoScroll() {
+    attachHorizontalAutoScroll('category-scroll-container', 180, 2600);
+    attachHorizontalAutoScroll('spotlight-filter-tabs', 140, 2800);
 }
 
 function scrollProducts(direction) {
