@@ -149,7 +149,7 @@ async function handleStandaloneLogin(event) {
                 const params = new URLSearchParams(window.location.search);
                 const redirectParam = params.get('redirect') || '';
                 const isSafeRedirect = redirectParam.startsWith('/') && !redirectParam.startsWith('//');
-                window.location.href = isSafeRedirect ? redirectParam : '/profile';
+                window.location.href = isSafeRedirect ? redirectParam : '/';
             }
         }, 450);
     } catch (err) {
@@ -195,7 +195,7 @@ async function handleRegisterPembeli(event) {
         saveSession(data.token, data.user);
         showAuthToast('Akun Pembeli berhasil dibuat!', 'Selamat Datang');
         setTimeout(() => {
-            window.location.href = '/profile';
+            window.location.href = '/';
         }, 500);
     } catch (err) {
         showAuthError(err.message || 'Gagal membuat akun.');
