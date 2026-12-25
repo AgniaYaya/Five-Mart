@@ -475,7 +475,6 @@ function renderDashboardHeaderAndNav() {
     const userNameEl = document.getElementById('dash-user-name');
     const userRoleTextEl = document.getElementById('dash-user-role-text');
     const welcomeNameEl = document.getElementById('dash-welcome-name');
-    const rbacSubtitleEl = document.getElementById('dash-rbac-subtitle');
     const dateEl = document.getElementById('dash-current-date');
     const ctaTextEl = document.getElementById('dash-primary-cta-text');
 
@@ -505,7 +504,6 @@ function renderDashboardHeaderAndNav() {
     if (menuNameEl) menuNameEl.textContent = currentUser.name;
     if (menuRoleEl) menuRoleEl.textContent = perm.label;
     if (welcomeNameEl) welcomeNameEl.textContent = currentUser.name;
-    if (rbacSubtitleEl) rbacSubtitleEl.textContent = perm.description;
     if (dateEl) dateEl.textContent = getNowDateTime().fullDate;
     if (ctaTextEl) {
         ctaTextEl.textContent = hasPermission('canManageProducts') ? 'Tambah Produk' : 'Transaksi Kasir';
@@ -2202,7 +2200,6 @@ function renderDashReturnsHTML() {
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-brand-darkblue">Pengajuan Retur &amp; Komplain Produk</h2>
-                        <p class="text-[11px] sm:text-xs text-gray-400">Tinjau keluhan produk cacat atau tidak sesuai dari pembeli</p>
                     </div>
                     <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 bg-gray-50 p-1 rounded-2xl border border-gray-100">
                         ${filters.map(f => {
