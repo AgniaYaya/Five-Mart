@@ -583,8 +583,8 @@ function renderDashboardNavigation(perm) {
 
         iconRail.innerHTML =
             renderGroup(group1) +
-            renderGroup(group2, storeShortcutBtn) +
-            renderGroup(group3, logoutBtn);
+            renderGroup([...group2, ...group3]) +
+            renderGroup([], storeShortcutBtn + logoutBtn);
     }
 }
 
