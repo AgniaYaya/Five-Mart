@@ -803,46 +803,46 @@ function renderProfilePanel(isLoading = false) {
     if (isStaff) {
         const isAdmin = currentUser.role === 'admin';
         panel.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                    <p class="text-xs text-gray-400">Hak Akses Role</p>
-                    <p class="text-lg font-extrabold text-brand-darkblue mt-1">${escapeHtml(getRoleLabel(currentUser.role))}</p>
+            <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] sm:text-xs text-gray-400 truncate">Hak Akses Role</p>
+                    <p class="text-xs sm:text-lg font-extrabold text-brand-darkblue mt-1 truncate">${escapeHtml(getRoleLabel(currentUser.role))}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                    <p class="text-xs text-gray-400">Mode Portal</p>
-                    <p class="text-lg font-extrabold text-brand-blue mt-1">${isAdmin ? 'Kelola Toko' : 'Kasir POS'}</p>
+                <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] sm:text-xs text-gray-400 truncate">Mode Portal</p>
+                    <p class="text-xs sm:text-lg font-extrabold text-brand-blue mt-1 truncate">${isAdmin ? 'Kelola Toko' : 'Kasir POS'}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                    <p class="text-xs text-gray-400">Status Akun</p>
-                    <p class="text-sm font-bold text-green-600 mt-2"><i class="fa-solid fa-shield-check mr-1"></i> Staf Aktif</p>
+                <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] sm:text-xs text-gray-400 truncate">Status Akun</p>
+                    <p class="text-[11px] sm:text-sm font-bold text-green-600 mt-1 sm:mt-2 truncate"><i class="fa-solid fa-shield-check mr-1"></i>Staf Aktif</p>
                 </div>
             </div>
 
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 space-y-4 sm:space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 sm:pb-4 border-b border-gray-100">
                     <div>
-                        <h2 class="text-base font-bold text-brand-darkblue">Panel Kontrol ${escapeHtml(getRoleLabel(currentUser.role))}</h2>
-                        <p class="text-xs text-gray-400">Akses cepat ke operasional &amp; manajemen toko Five Mart</p>
+                        <h2 class="text-sm sm:text-base font-bold text-brand-darkblue">Panel Kontrol ${escapeHtml(getRoleLabel(currentUser.role))}</h2>
+                        <p class="text-[11px] sm:text-xs text-gray-400">Akses cepat ke operasional &amp; manajemen toko Five Mart</p>
                     </div>
                     <a href="/admin#dashboard" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-chart-line"></i> Buka Dashboard
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <a href="/admin#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
-                        <div class="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center mb-3 shadow-sm">
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+                    <a href="/admin#dashboard" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-brand-blue text-white flex items-center justify-center mb-2 sm:mb-3 shadow-sm text-xs sm:text-base">
                             <i class="fa-solid fa-boxes-stacked"></i>
                         </div>
-                        <p class="text-sm font-bold text-brand-darkblue group-hover:text-brand-blue">Produk &amp; Stok</p>
-                        <p class="text-xs text-gray-500 mt-1">${isAdmin ? 'Tambah, ubah harga, dan pantau stok katalog.' : 'Pantau ketersediaan stok barang toko.'}</p>
+                        <p class="text-xs sm:text-sm font-bold text-brand-darkblue group-hover:text-brand-blue">Produk &amp; Stok</p>
+                        <p class="text-[11px] sm:text-xs text-gray-500 mt-1 leading-snug">${isAdmin ? 'Tambah, ubah harga, dan pantau stok katalog.' : 'Pantau ketersediaan stok barang toko.'}</p>
                     </a>
-                    <a href="/admin#dashboard" class="p-4 rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
-                        <div class="w-10 h-10 rounded-xl bg-brand-yellow text-brand-darkblue flex items-center justify-center mb-3 shadow-sm">
+                    <a href="/admin#dashboard" class="p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-blue-100 bg-brand-lightblue/50 hover:bg-brand-lightblue transition group">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-brand-yellow text-brand-darkblue flex items-center justify-center mb-2 sm:mb-3 shadow-sm text-xs sm:text-base">
                             <i class="fa-solid fa-cash-register"></i>
                         </div>
-                        <p class="text-sm font-bold text-brand-darkblue group-hover:text-brand-blue">Pesanan &amp; Kasir</p>
-                        <p class="text-xs text-gray-500 mt-1">Proses transaksi kasir POS dan pantau pesanan online.</p>
+                        <p class="text-xs sm:text-sm font-bold text-brand-darkblue group-hover:text-brand-blue">Pesanan &amp; Kasir</p>
+                        <p class="text-[11px] sm:text-xs text-gray-500 mt-1 leading-snug">Proses transaksi kasir POS dan pantau pesanan online.</p>
                     </a>
                 </div>
             </div>
