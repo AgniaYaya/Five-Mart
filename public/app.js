@@ -289,8 +289,14 @@ function updateHeaderAuthUI() {
         staffBar.classList.toggle('hidden', !staffMode);
         if (staffMode && staffRoleEl) staffRoleEl.textContent = getRoleLabel(currentSessionUser.role);
     }
-    if (favBtn) favBtn.classList.toggle('hidden', staffMode);
-    if (cartBtn) cartBtn.classList.toggle('hidden', staffMode);
+    if (favBtn) {
+        favBtn.classList.add('hidden');
+        favBtn.classList.toggle('sm:flex', !staffMode);
+    }
+    if (cartBtn) {
+        cartBtn.classList.add('hidden');
+        cartBtn.classList.toggle('sm:flex', !staffMode);
+    }
     if (chatFab) chatFab.classList.toggle('hidden', staffMode);
 
     if (!avatarEl || !labelEl || !btnEl) return;
