@@ -35,10 +35,12 @@ let activeSort = 'default';
 let activePromoCode = '';
 let promoCountdownInterval = null;
 let searchQuery = '';
-let currentView = 'home'; // 'home' | 'product'
+let currentView = 'home'; // 'home' | 'catalog' | 'product'
 let currentProductId = null;
+let lastListView = 'home';
 let detailQty = 1;
 let savedHomeScrollY = 0;
+let savedCatalogScrollY = 0;
 
 const PROMO_VOUCHERS = [
     {
@@ -167,8 +169,8 @@ function initSessionAndSettings() {
 async function fetchProductsFromAPI(showSkeleton = true) {
     isLoadingProducts = true;
     productsLoadError = null;
-    if (showSkeleton && currentView === 'home') {
-        renderProductGridSkeleton(4);
+    if (showSkeleton && (currentView === 'home' || currentView === 'catalog')) {
+        renderProductGridSkeleton(currentView === 'catalog' ? 8 : 4);
     }
 
     try {
@@ -186,6 +188,8 @@ async function fetchProductsFromAPI(showSkeleton = true) {
         if (currentView === 'home') {
             renderPromoSpotlightSection();
             renderProductGrid();
+        } else if (currentView === 'catalog') {
+            renderCatalogGrid();
         }
     }
 }
@@ -513,7 +517,9 @@ function handleStoreLogout() {
     updateHeaderAuthUI();
     renderPromoSpotlightSection();
     renderProductGrid();
-    if (currentView === 'product' && currentProductId) {
+    if (currentView === 'catalog') {
+        renderCatalogGrid();
+    } else if (currentView === 'product' && currentProductId) {
         renderProductDetail(currentProductId);
     }
     showToast('Anda telah keluar dari akun.', 'Logout Berhasil');
@@ -565,11 +571,42 @@ function navigateToHome(event, shouldScrollToCatalog = false) {
     }
 }
 
+function navigateToCatalog(event) {
+    if (event) event.preventDefault();
+    if (currentView === 'home') {
+        savedHomeScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    }
+    const wasInProduct = currentView === 'product';
+    currentView = 'catalog';
+    lastListView = 'catalog';
+    currentProductId = null;
+
+    if (window.location.hash !== '#catalog') {
+        history.pushState(null, '', '#catalog');
+    }
+
+    renderActiveView();
+    setInstantScroll(wasInProduct ? savedCatalogScrollY : 0);
+}
+
+function handleBackNavigation(event) {
+    if (event) event.preventDefault();
+    if (currentView === 'product' && lastListView === 'catalog') {
+        navigateToCatalog();
+        return;
+    }
+    navigateToHome();
+}
+
 function navigateToProduct(productId, event) {
     if (event) event.preventDefault();
 
     if (currentView === 'home') {
         savedHomeScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        lastListView = 'home';
+    } else if (currentView === 'catalog') {
+        savedCatalogScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        lastListView = 'catalog';
     }
 
     currentView = 'product';
@@ -588,7 +625,7 @@ function navigateToProduct(productId, event) {
 function goToCatalog(event) {
     if (event) event.preventDefault();
     resetFilters(false);
-    navigateToHome(null, true);
+    navigateToCatalog();
 }
 
 function syncViewFromHash() {
@@ -598,6 +635,10 @@ function syncViewFromHash() {
         const productId = hash.slice('#product/'.length);
         if (currentView === 'home') {
             savedHomeScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            lastListView = 'home';
+        } else if (currentView === 'catalog') {
+            savedCatalogScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            lastListView = 'catalog';
         }
         currentView = 'product';
         currentProductId = productId;
@@ -607,8 +648,19 @@ function syncViewFromHash() {
         return;
     }
 
+    if (hash === '#catalog') {
+        const wasInProduct = currentView === 'product';
+        currentView = 'catalog';
+        lastListView = 'catalog';
+        currentProductId = null;
+        renderActiveView();
+        setInstantScroll(wasInProduct ? savedCatalogScrollY : 0);
+        return;
+    }
+
     const wasInProduct = currentView === 'product';
     currentView = 'home';
+    lastListView = 'home';
     currentProductId = null;
     renderActiveView();
     if (wasInProduct) {
@@ -618,6 +670,7 @@ function syncViewFromHash() {
 
 function renderActiveView() {
     const homeView = document.getElementById('home-view');
+    const catalogView = document.getElementById('catalog-view');
     const detailView = document.getElementById('product-detail-view');
     const navBackBtn = document.getElementById('nav-back-btn');
 
@@ -633,20 +686,36 @@ function renderActiveView() {
 
     if (currentView === 'product' && currentProductId) {
         homeView.classList.add('hidden');
+        if (catalogView) catalogView.classList.add('hidden');
         detailView.classList.remove('hidden');
         if (navBackBtn) {
-            navBackBtn.classList.add('hidden');
-            navBackBtn.classList.add('sm:flex');
+            navBackBtn.classList.add('hidden', 'sm:flex');
+            navBackBtn.title = lastListView === 'catalog' ? 'Kembali ke Katalog' : 'Kembali ke Beranda';
         }
         loadAndRenderProductDetail(currentProductId);
         return;
     }
 
+    if (currentView === 'catalog') {
+        homeView.classList.add('hidden');
+        detailView.classList.add('hidden');
+        if (catalogView) catalogView.classList.remove('hidden');
+        if (navBackBtn) {
+            navBackBtn.classList.remove('hidden');
+            navBackBtn.classList.add('flex');
+            navBackBtn.title = 'Kembali ke Beranda';
+        }
+        document.title = 'Katalog Produk - Five Mart';
+        renderCatalogGrid();
+        return;
+    }
+
     homeView.classList.remove('hidden');
+    if (catalogView) catalogView.classList.add('hidden');
     detailView.classList.add('hidden');
     if (navBackBtn) {
         navBackBtn.classList.add('hidden');
-        navBackBtn.classList.remove('sm:flex');
+        navBackBtn.classList.remove('flex', 'sm:flex');
     }
     document.title = 'Five Mart - Belanja Ceria';
     if (!isLoadingProducts) {
@@ -681,11 +750,17 @@ function setSpotlightFilter(spotlight) {
     activeSpotlight = activeSpotlight === spotlight && spotlight !== 'all' ? 'all' : spotlight;
     updateSpotlightPillsUI();
     renderProductGrid();
+    if (currentView === 'catalog') renderCatalogGrid();
 }
 
 function setProductSort(sortVal) {
     activeSort = sortVal || 'default';
+    const homeSort = document.getElementById('product-sort-select');
+    const catSort = document.getElementById('catalog-sort-select');
+    if (homeSort && homeSort.value !== activeSort) homeSort.value = activeSort;
+    if (catSort && catSort.value !== activeSort) catSort.value = activeSort;
     renderProductGrid();
+    if (currentView === 'catalog') renderCatalogGrid();
 }
 
 function updateSpotlightPillsUI() {
@@ -898,19 +973,27 @@ function getFilteredProducts() {
 }
 
 function renderProductGridSkeleton(count = 4) {
-    const grid = document.getElementById('products-grid');
-    if (!grid) return;
-    grid.innerHTML = Array.from({ length: count }).map(() => `
-        <div class="product-swipe-card bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+    const skeletonHtml = (cardClass) => Array.from({ length: count }).map(() => `
+        <div class="${cardClass}bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
             <div class="aspect-square skeleton-shimmer"></div>
-            <div class="p-4 sm:p-5 space-y-3">
-                <div class="h-3 w-24 rounded-full skeleton-shimmer"></div>
+            <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+                <div class="h-3 w-20 sm:w-24 rounded-full skeleton-shimmer"></div>
                 <div class="h-4 w-full rounded-lg skeleton-shimmer"></div>
-                <div class="h-6 w-28 rounded-lg skeleton-shimmer"></div>
-                <div class="h-10 w-full rounded-xl skeleton-shimmer mt-2"></div>
+                <div class="h-5 sm:h-6 w-24 sm:w-28 rounded-lg skeleton-shimmer"></div>
+                <div class="h-9 sm:h-10 w-full rounded-xl skeleton-shimmer mt-1 sm:mt-2"></div>
             </div>
         </div>
     `).join('');
+
+    if (currentView === 'catalog') {
+        const catGrid = document.getElementById('catalog-products-grid');
+        if (catGrid) catGrid.innerHTML = skeletonHtml('');
+        return;
+    }
+
+    const grid = document.getElementById('products-grid');
+    if (!grid) return;
+    grid.innerHTML = skeletonHtml('product-swipe-card ');
 }
 
 function renderProductGrid() {
@@ -986,7 +1069,10 @@ function renderProductGrid() {
         return;
     }
 
-    grid.innerHTML = filtered.map((product, index) => {
+    grid.innerHTML = filtered.map((product, index) => buildProductCardHTML(product, index, false)).join('');
+}
+
+function buildProductCardHTML(product, index, forGrid = false) {
         const disc = getDiscountInfo(product);
         const badgeHtml = product.cardBadge
             ? `<div class="absolute top-2 left-2 sm:top-3 sm:left-3 ${product.cardBadge.className} text-[10px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md shadow">${escapeHtml(product.cardBadge.text)}</div>`
@@ -1005,9 +1091,10 @@ function renderProductGrid() {
         const outOfStock = Number(product.stock) <= 0;
         const favActive = isFavorite(product.id);
         const staffMode = isStaffSession();
+        const cardSwipeClass = forGrid ? '' : 'product-swipe-card ';
 
         return `
-            <div class="product-swipe-card bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${index * 45}ms">
+            <div class="${cardSwipeClass}bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${Math.min(index, 12) * 35}ms">
                 ${!staffMode ? `
                 <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
                     <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-xs sm:text-base pointer-events-none"></i>
@@ -1051,7 +1138,81 @@ function renderProductGrid() {
                 </div>
             </div>
         `;
-    }).join('');
+}
+
+function renderCatalogGrid() {
+    const grid = document.getElementById('catalog-products-grid');
+    const titleEl = document.getElementById('catalog-section-title');
+    const subtitleEl = document.getElementById('catalog-section-subtitle');
+    const resetBtn = document.getElementById('catalog-reset-btn');
+    const catSort = document.getElementById('catalog-sort-select');
+    if (!grid) return;
+
+    if (catSort && catSort.value !== activeSort) catSort.value = activeSort;
+    const hasActiveFilter = Boolean(activeCategory || searchQuery.trim() || activeSpotlight !== 'all' || activeSort !== 'default');
+    if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilter);
+
+    updateCategoryPillsUI();
+    updateSpotlightPillsUI();
+
+    if (isLoadingProducts) {
+        renderProductGridSkeleton(8);
+        return;
+    }
+
+    if (productsLoadError && PRODUCTS_CATALOG.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white rounded-2xl border border-red-100 p-8 sm:p-10 text-center shadow-sm">
+                <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                    <i class="fa-solid fa-plug-circle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-darkblue mb-1">Gagal Memuat Katalog dari Server</h3>
+                <p class="text-xs sm:text-sm text-gray-500 mb-5 max-w-md mx-auto">${escapeHtml(productsLoadError)}. Pastikan backend Node.js berjalan di <code class="font-semibold text-brand-blue">http://localhost:5000</code>.</p>
+                <button type="button" onclick="fetchProductsFromAPI(true)" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm active:scale-95">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Coba Lagi
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    const filtered = getFilteredProducts();
+    if (titleEl && subtitleEl) {
+        if (activeCategory && searchQuery.trim()) {
+            titleEl.textContent = `${activeCategory} — "${searchQuery.trim()}"`;
+        } else if (activeCategory) {
+            titleEl.textContent = `Katalog ${activeCategory}`;
+        } else if (searchQuery.trim()) {
+            titleEl.textContent = `Hasil Pencarian "${searchQuery.trim()}"`;
+        } else if (activeSpotlight === 'bestseller') {
+            titleEl.textContent = 'Produk Terlaris';
+        } else if (activeSpotlight === 'promo') {
+            titleEl.textContent = 'Produk Potongan Harga';
+        } else if (activeSpotlight === 'limited') {
+            titleEl.textContent = 'Stok Terbatas';
+        } else {
+            titleEl.textContent = 'Katalog Semua Produk';
+        }
+        subtitleEl.textContent = `Menampilkan ${filtered.length} produk dari total ${PRODUCTS_CATALOG.length} produk Five Mart.`;
+    }
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white rounded-2xl border border-gray-100 p-10 text-center shadow-sm">
+                <div class="w-16 h-16 bg-brand-lightblue text-brand-blue rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-darkblue mb-1">Produk Belum Tersedia</h3>
+                <p class="text-sm text-gray-500 mb-5">Belum ada produk untuk filter atau pencarian saat ini.</p>
+                <button type="button" onclick="resetFilters()" class="bg-brand-blue hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
+                    Tampilkan Semua Produk
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filtered.map((product, index) => buildProductCardHTML(product, index, true)).join('');
 }
 
 function updateCategoryPillsUI() {
@@ -1080,11 +1241,12 @@ function updateCategoryPillsUI() {
 function toggleCategoryFilter(category) {
     activeCategory = activeCategory === category ? null : category;
     renderProductGrid();
+    if (currentView === 'catalog') renderCatalogGrid();
 }
 
 function filterByCategoryFromDetail(category) {
     activeCategory = category;
-    navigateToHome(null, true);
+    navigateToCatalog();
 }
 
 function scrollCategories(offset) {
@@ -1105,6 +1267,8 @@ function handleSearchInput(value, source) {
 
     if (currentView === 'home') {
         renderProductGrid();
+    } else if (currentView === 'catalog') {
+        renderCatalogGrid();
     }
 }
 
@@ -1116,9 +1280,9 @@ function handleSearchSubmit(event, source) {
     if (input) {
         handleSearchInput(input.value, source);
     }
-    if (currentView !== 'home') {
-        navigateToHome(null, true);
-    } else {
+    if (currentView === 'product') {
+        navigateToCatalog();
+    } else if (currentView === 'home') {
         scrollToProducts();
     }
 }
@@ -1131,10 +1295,13 @@ function resetFilters(shouldScroll = false) {
     const desktopInput = document.getElementById('search-input-desktop');
     const mobileInput = document.getElementById('search-input-mobile');
     const sortSel = document.getElementById('product-sort-select');
+    const catSortSel = document.getElementById('catalog-sort-select');
     if (desktopInput) desktopInput.value = '';
     if (mobileInput) mobileInput.value = '';
     if (sortSel) sortSel.value = 'default';
+    if (catSortSel) catSortSel.value = 'default';
     renderProductGrid();
+    if (currentView === 'catalog') renderCatalogGrid();
     if (shouldScroll) scrollToProducts();
 }
 
@@ -2477,6 +2644,7 @@ function toggleFavorite(productId, event) {
         triggerFlyToFavAnimation(clickedHeartBtn, added);
     }
     renderProductGrid();
+    if (currentView === 'catalog') renderCatalogGrid();
     renderFavoritesDrawer();
     renderProfileDropdown();
     updateHeaderFavBadge();
