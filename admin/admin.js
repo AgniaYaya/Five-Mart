@@ -2239,10 +2239,16 @@ function renderDashReturnsHTML() {
                                 </div>
 
                                 <div class="flex flex-col md:flex-row gap-3 sm:gap-4 justify-between">
-                                    <div class="space-y-1.5 flex-1">
+                                    <div class="space-y-2 flex-1 min-w-0">
                                         <p class="text-xs font-bold text-gray-800">${escapeHtml(ret.customer_name)} &bull; <span class="text-brand-blue">${escapeHtml(ret.product_name)}</span></p>
-                                        <p class="text-xs text-gray-600"><strong>Alasan:</strong> ${escapeHtml(ret.reason)} &bull; <strong>Solusi:</strong> ${escapeHtml(ret.solution)}</p>
-                                        <p class="text-xs text-gray-600 bg-white border border-gray-100 rounded-xl p-2.5 sm:p-3">${escapeHtml(ret.description)}</p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-gray-600 bg-white/80 rounded-xl p-2.5 border border-gray-100">
+                                            <div><span class="text-gray-400 font-medium">Alasan:</span> <strong class="text-gray-700">${escapeHtml(ret.reason)}</strong></div>
+                                            <div><span class="text-gray-400 font-medium">Solusi:</span> <strong class="text-gray-700">${escapeHtml(ret.solution)}</strong></div>
+                                        </div>
+                                        <div class="text-xs text-gray-700 bg-blue-50/50 border-l-2 border-brand-blue rounded-r-xl px-3 py-2">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-blue block mb-0.5">Keluhan Pembeli</span>
+                                            <span>${escapeHtml(ret.description)}</span>
+                                        </div>
                                     </div>
                                     ${ret.evidence_image ? `
                                         <div class="flex-shrink-0">
@@ -2252,13 +2258,18 @@ function renderDashReturnsHTML() {
                                     ` : ''}
                                 </div>
 
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 pt-2 border-t border-gray-200/70">
-                                    <input id="ret-admin-note-${escapeHtml(ret.id)}" type="text" value="${escapeHtml(ret.admin_note || '')}" placeholder="Tulis balasan / instruksi retur untuk pembeli..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:border-brand-blue focus:outline-none">
-                                    <div class="flex flex-nowrap items-center gap-2">
-                                        <select id="ret-status-select-${escapeHtml(ret.id)}" class="flex-1 sm:flex-none min-w-0 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-brand-darkblue focus:border-brand-blue focus:outline-none">
-                                            ${['Menunggu Konfirmasi', 'Disetujui', 'Barang Diterima Toko', 'Selesai', 'Ditolak'].map(s => `<option value="${s}" ${ret.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                                        </select>
-                                        <button type="button" onclick="saveDashReturnUpdate('${escapeHtml(ret.id)}')" class="flex-shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold transition shadow-sm active:scale-95">Simpan Respon</button>
+                                <div class="space-y-2 pt-2.5 border-t border-gray-200/70">
+                                    <div>
+                                        <label for="ret-admin-note-${escapeHtml(ret.id)}" class="block text-[10px] font-semibold text-gray-500 mb-1">Balasan / Catatan Admin</label>
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                            <input id="ret-admin-note-${escapeHtml(ret.id)}" type="text" value="${escapeHtml(ret.admin_note || '')}" placeholder="Tulis balasan / instruksi retur..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:border-brand-blue focus:outline-none">
+                                            <div class="flex flex-nowrap items-center gap-2">
+                                                <select id="ret-status-select-${escapeHtml(ret.id)}" class="flex-1 sm:flex-none min-w-0 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-brand-darkblue focus:border-brand-blue focus:outline-none">
+                                                    ${['Menunggu Konfirmasi', 'Disetujui', 'Barang Diterima Toko', 'Selesai', 'Ditolak'].map(s => `<option value="${s}" ${ret.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                                </select>
+                                                <button type="button" onclick="saveDashReturnUpdate('${escapeHtml(ret.id)}')" class="flex-shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold transition shadow-sm active:scale-95">Simpan Respon</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

@@ -436,9 +436,22 @@
                 </div>
             </header>
 
-            <!-- Mobile Nav Drawer for Dashboard -->
-            <div id="dash-mobile-nav" class="hidden lg:hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-2.5 mb-5">
-                <div id="dash-mobile-nav-items" class="flex flex-col gap-1.5"></div>
+            <!-- Mobile Left Sidebar Drawer for Dashboard (Top to Bottom on Left) -->
+            <div id="dash-mobile-nav" onclick="if(event.target===this) toggleMobileDashNav(false);" class="hidden fixed inset-0 z-50 lg:hidden bg-black/40 backdrop-blur-[1px]">
+                <aside class="w-64 h-full bg-white shadow-2xl border-r border-gray-100 p-4 flex flex-col overflow-y-auto">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 bg-brand-blue rounded-xl flex items-center justify-center shadow-sm transform rotate-3">
+                                <span class="text-brand-yellow font-extrabold text-base -rotate-3">5</span>
+                            </div>
+                            <span class="font-bold text-lg tracking-tight text-brand-darkblue">Five<span class="text-brand-yellow">Mart</span></span>
+                        </div>
+                        <button type="button" onclick="toggleMobileDashNav(false)" aria-label="Tutup Menu" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                    <div id="dash-mobile-nav-items" class="flex flex-col gap-1.5 flex-1"></div>
+                </aside>
             </div>
 
             <!-- Main Workspace: Left Floating Vertical Icon Rail + Bento Content -->
@@ -454,7 +467,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
                         <div class="min-w-0">
                             <h1 class="text-xl sm:text-3xl font-bold text-brand-darkblue leading-snug">
-                                Welcome Back, <span id="dash-welcome-name" class="text-gray-400 font-normal block sm:inline">Admin</span>
+                                Welcome Back, <span id="dash-welcome-name" class="text-gray-400 font-normal">Admin</span>
                             </h1>
                             <p id="dash-rbac-subtitle" class="text-[11px] sm:text-xs text-gray-500 mt-1 leading-relaxed">Akses Penuh Administrator • Kelola produk, kasir, laporan, dan pengguna</p>
                         </div>
