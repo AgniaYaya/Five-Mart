@@ -1139,7 +1139,6 @@ async function loadAndRenderProductDetail(productId) {
     if (skeletonEl && cardEl) {
         skeletonEl.classList.add('hidden');
         cardEl.classList.remove('hidden');
-        cardEl.classList.add('animate-fade-up');
     }
 }
 
