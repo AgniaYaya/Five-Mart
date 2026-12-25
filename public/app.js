@@ -333,43 +333,47 @@ function renderProfileDropdown() {
                 </div>
             </div>
 
-            <div class="p-4 space-y-3.5">
-                <div class="grid grid-cols-2 gap-2">
-                    <a href="/login" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+            <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                    <a href="/login" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue text-xs font-bold py-2 sm:py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
                         <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
                         <span>Masuk</span>
                     </a>
-                    <a href="/register" class="bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <a href="/register" class="bg-brand-lightblue hover:bg-blue-100 text-brand-blue text-xs font-bold py-2 sm:py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
                         <i class="fa-solid fa-user-plus text-[11px]"></i>
                         <span>Daftar</span>
                     </a>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="closeProfileDropdown(); openCartDrawer();" class="p-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue border border-gray-100 text-left transition group">
-                        <div class="flex items-center justify-between mb-1">
-                            <i class="fa-solid fa-cart-shopping text-brand-blue text-sm"></i>
-                            <span class="text-[11px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                    <button type="button" onclick="closeProfileDropdown(); openCartDrawer();" class="px-3 py-2 sm:p-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue border border-gray-100 flex items-center justify-between sm:block text-left transition group">
+                        <div class="flex items-center gap-2 sm:justify-between sm:mb-1">
+                            <i class="fa-solid fa-cart-shopping text-brand-blue text-xs sm:text-sm"></i>
+                            <span class="sm:hidden text-xs font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</span>
+                            <span class="hidden sm:inline-block text-[11px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
                         </div>
-                        <p class="text-[11px] font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</p>
+                        <span class="sm:hidden text-[10px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
+                        <p class="hidden sm:block text-[11px] font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</p>
                     </button>
-                    <button type="button" onclick="closeProfileDropdown(); openFavoritesDrawer();" class="p-2.5 rounded-xl bg-gray-50 hover:bg-red-50 border border-gray-100 text-left transition group">
-                        <div class="flex items-center justify-between mb-1">
-                            <i class="fa-solid fa-heart text-red-500 text-sm"></i>
-                            <span class="text-[11px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
+                    <button type="button" onclick="closeProfileDropdown(); openFavoritesDrawer();" class="px-3 py-2 sm:p-2.5 rounded-xl bg-gray-50 hover:bg-red-50 border border-gray-100 flex items-center justify-between sm:block text-left transition group">
+                        <div class="flex items-center gap-2 sm:justify-between sm:mb-1">
+                            <i class="fa-solid fa-heart text-red-500 text-xs sm:text-sm"></i>
+                            <span class="sm:hidden text-xs font-semibold text-gray-700 group-hover:text-red-500">Favorit</span>
+                            <span class="hidden sm:inline-block text-[11px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
                         </div>
-                        <p class="text-[11px] font-semibold text-gray-700 group-hover:text-red-500">Favorit</p>
+                        <span class="sm:hidden text-[10px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
+                        <p class="hidden sm:block text-[11px] font-semibold text-gray-700 group-hover:text-red-500">Favorit</p>
                     </button>
                 </div>
 
-                <a href="/login" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
+                <a href="/login" class="flex items-center justify-between px-3 py-2 sm:py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
                         <i class="fa-solid fa-receipt text-brand-blue"></i>
                         <span>Pesanan Saya</span>
                     </span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                 </a>
-                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
+                <button type="button" onclick="toggleFiveMartTheme()" data-theme-toggle class="sm:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 hover:bg-brand-lightblue text-xs font-semibold text-gray-700 hover:text-brand-blue transition">
                     <span class="flex items-center gap-2.5">
                         <i class="fa-solid fa-moon text-brand-blue"></i>
                         <span data-theme-label>Mode Gelap</span>
@@ -398,22 +402,26 @@ function renderProfileDropdown() {
             </div>
         </div>
 
-        <div class="p-4 space-y-3">
+        <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
             ${isStaff ? '' : `
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeProfileDropdown(); openCartDrawer();" class="p-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue border border-gray-100 text-left transition group">
-                    <div class="flex items-center justify-between mb-1">
-                        <i class="fa-solid fa-cart-shopping text-brand-blue text-sm"></i>
-                        <span class="text-[11px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                <button type="button" onclick="closeProfileDropdown(); openCartDrawer();" class="px-3 py-2 sm:p-2.5 rounded-xl bg-gray-50 hover:bg-brand-lightblue border border-gray-100 flex items-center justify-between sm:block text-left transition group">
+                    <div class="flex items-center gap-2 sm:justify-between sm:mb-1">
+                        <i class="fa-solid fa-cart-shopping text-brand-blue text-xs sm:text-sm"></i>
+                        <span class="sm:hidden text-xs font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</span>
+                        <span class="hidden sm:inline-block text-[11px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
                     </div>
-                    <p class="text-[11px] font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</p>
+                    <span class="sm:hidden text-[10px] font-extrabold text-brand-darkblue bg-brand-yellow px-2 py-0.5 rounded-full">${getTotalItemCount()}</span>
+                    <p class="hidden sm:block text-[11px] font-semibold text-gray-700 group-hover:text-brand-blue">Keranjang</p>
                 </button>
-                <button type="button" onclick="closeProfileDropdown(); openFavoritesDrawer();" class="p-2.5 rounded-xl bg-gray-50 hover:bg-red-50 border border-gray-100 text-left transition group">
-                    <div class="flex items-center justify-between mb-1">
-                        <i class="fa-solid fa-heart text-red-500 text-sm"></i>
-                        <span class="text-[11px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
+                <button type="button" onclick="closeProfileDropdown(); openFavoritesDrawer();" class="px-3 py-2 sm:p-2.5 rounded-xl bg-gray-50 hover:bg-red-50 border border-gray-100 flex items-center justify-between sm:block text-left transition group">
+                    <div class="flex items-center gap-2 sm:justify-between sm:mb-1">
+                        <i class="fa-solid fa-heart text-red-500 text-xs sm:text-sm"></i>
+                        <span class="sm:hidden text-xs font-semibold text-gray-700 group-hover:text-red-500">Favorit</span>
+                        <span class="hidden sm:inline-block text-[11px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
                     </div>
-                    <p class="text-[11px] font-semibold text-gray-700 group-hover:text-red-500">Favorit</p>
+                    <span class="sm:hidden text-[10px] font-extrabold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${getFavorites().length}</span>
+                    <p class="hidden sm:block text-[11px] font-semibold text-gray-700 group-hover:text-red-500">Favorit</p>
                 </button>
             </div>
             `}
