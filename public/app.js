@@ -519,6 +519,18 @@ function handleStoreLogout() {
     showToast('Anda telah keluar dari akun.', 'Logout Berhasil');
 }
 
+function toggleMobileSearch(forceState) {
+    const bar = document.getElementById('mobile-search-bar');
+    if (!bar) return;
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : bar.classList.contains('hidden');
+    bar.classList.toggle('hidden', !shouldOpen);
+    if (shouldOpen) {
+        closeProfileDropdown();
+        const input = document.getElementById('search-input-mobile');
+        if (input) setTimeout(() => input.focus(), 60);
+    }
+}
+
 // ==================== ROUTING & VIEW SWITCHING ====================
 
 if ('scrollRestoration' in history) {

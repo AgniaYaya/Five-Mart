@@ -284,6 +284,9 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold leading-none text-brand-darkblue transform translate-x-1/4 -translate-y-1/4 bg-brand-yellow rounded-full shadow-sm border-2 border-white transition-all duration-300">0</span>
                         </button>
+                        <button id="mobile-search-toggle-btn" type="button" onclick="toggleMobileSearch()" class="md:hidden w-9 h-9 rounded-full bg-white border border-blue-100 text-gray-600 hover:text-brand-blue hover:bg-brand-lightblue shadow-sm flex items-center justify-center transition active:scale-95 flex-shrink-0" aria-label="Cari Produk" title="Cari Produk">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
                         <div class="relative">
                             <button id="header-auth-btn" type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 text-gray-600 hover:text-brand-blue hover:bg-brand-lightblue rounded-full transition-colors font-medium text-sm sm:text-base">
                                 <div id="header-auth-avatar" class="w-8 h-8 bg-brand-blue text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
@@ -301,12 +304,17 @@
                 </div>
             </div>
 
-            <!-- Mobile Search -->
-            <div class="md:hidden px-4 pb-4">
-                <form onsubmit="handleSearchSubmit(event, 'mobile')" class="relative w-full">
-                    <input id="search-input-mobile" type="text" oninput="handleSearchInput(this.value, 'mobile')" class="block w-full pl-4 pr-12 py-2 border-2 border-brand-lightblue rounded-full bg-brand-lightblue focus:outline-none focus:bg-white focus:border-brand-blue transition" placeholder="Cari beras, minyak, snack...">
-                    <button type="submit" class="absolute inset-y-0 right-0 px-4 text-brand-blue" aria-label="Cari produk">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <!-- Mobile Search (Toggleable via header icon) -->
+            <div id="mobile-search-bar" class="hidden md:hidden px-4 pb-3">
+                <form onsubmit="handleSearchSubmit(event, 'mobile')" class="relative w-full flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <input id="search-input-mobile" type="text" oninput="handleSearchInput(this.value, 'mobile')" class="block w-full pl-4 pr-11 py-2 border-2 border-brand-lightblue rounded-full bg-brand-lightblue focus:outline-none focus:bg-white focus:border-brand-blue transition text-sm" placeholder="Cari beras, minyak, snack...">
+                        <button type="submit" class="absolute inset-y-0 right-0 px-3.5 text-brand-blue" aria-label="Cari produk">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                    </div>
+                    <button type="button" onclick="toggleMobileSearch(false)" aria-label="Tutup Pencarian" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center flex-shrink-0 transition active:scale-95">
+                        <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </form>
             </div>
