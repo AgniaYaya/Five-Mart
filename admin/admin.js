@@ -524,12 +524,12 @@ function renderDashboardNavigation(perm) {
             const meta = DASHBOARD_TABS_META[tabId];
             const isActive = activeDashTab === tabId;
             return `
-                <button type="button" onclick="switchDashboardTab('${tabId}'); toggleMobileDashNav(false);" class="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
+                <button type="button" onclick="switchDashboardTab('${tabId}'); toggleMobileDashNav(false);" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-left transition ${
                     isActive
                         ? 'bg-brand-blue text-white shadow-sm'
-                        : 'bg-gray-100 text-gray-600 hover:bg-brand-lightblue hover:text-brand-blue'
+                        : 'bg-gray-50 text-gray-600 hover:bg-brand-lightblue hover:text-brand-blue'
                 }">
-                    <i class="${meta.icon}"></i>
+                    <i class="${meta.icon} w-4 text-center"></i>
                     <span>${meta.label}</span>
                 </button>
             `;
@@ -2175,37 +2175,37 @@ function renderDashReturnsHTML() {
     const doneCount = RETURNS_LIST.filter(r => r.status === 'Selesai').length;
 
     return `
-        <div class="space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-1">
-                    <p class="text-[11px] text-gray-400 font-medium">Total Pengajuan Retur</p>
-                    <p class="text-2xl font-extrabold text-brand-darkblue mt-1">${RETURNS_LIST.length}</p>
+        <div class="space-y-4 sm:space-y-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-1">
+                    <p class="text-[11px] text-gray-400 font-medium truncate">Total Pengajuan Retur</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-brand-darkblue mt-1">${RETURNS_LIST.length}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-2">
-                    <p class="text-[11px] text-gray-400 font-medium">Menunggu Konfirmasi</p>
-                    <p class="text-2xl font-extrabold text-amber-600 mt-1">${waitingCount}</p>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-2">
+                    <p class="text-[11px] text-gray-400 font-medium truncate">Menunggu Konfirmasi</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">${waitingCount}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-3">
-                    <p class="text-[11px] text-gray-400 font-medium">Sedang Diproses</p>
-                    <p class="text-2xl font-extrabold text-brand-blue mt-1">${processCount}</p>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-3">
+                    <p class="text-[11px] text-gray-400 font-medium truncate">Sedang Diproses</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-brand-blue mt-1">${processCount}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-4">
-                    <p class="text-[11px] text-gray-400 font-medium">Retur Selesai</p>
-                    <p class="text-2xl font-extrabold text-emerald-600 mt-1">${doneCount}</p>
+                <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm dash-card-hover animate-card-in dash-stagger-4">
+                    <p class="text-[11px] text-gray-400 font-medium truncate">Retur Selesai</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">${doneCount}</p>
                 </div>
             </div>
 
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-gray-100 animate-card-in dash-stagger-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 animate-card-in dash-stagger-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
                     <div>
-                        <h2 class="text-lg font-bold text-brand-darkblue">Pengajuan Retur &amp; Komplain Produk</h2>
-                        <p class="text-xs text-gray-400">Tinjau keluhan produk cacat atau tidak sesuai dari pembeli</p>
+                        <h2 class="text-base sm:text-lg font-bold text-brand-darkblue">Pengajuan Retur &amp; Komplain Produk</h2>
+                        <p class="text-[11px] sm:text-xs text-gray-400">Tinjau keluhan produk cacat atau tidak sesuai dari pembeli</p>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 bg-gray-50 p-1 rounded-2xl border border-gray-100">
+                    <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 bg-gray-50 p-1 rounded-2xl border border-gray-100">
                         ${filters.map(f => {
                             const cnt = f === 'Semua' ? RETURNS_LIST.length : RETURNS_LIST.filter(r => r.status === f).length;
                             return `
-                                <button type="button" onclick="dashReturnFilter = '${f}'; renderDashboardTabContent();" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center gap-1.5 ${
+                                <button type="button" onclick="dashReturnFilter = '${f}'; renderDashboardTabContent();" class="whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center gap-1.5 ${
                                     dashReturnFilter === f ? 'bg-brand-blue text-white shadow-sm' : 'text-gray-500 hover:text-brand-darkblue'
                                 }">${f} <span class="text-[10px] ${dashReturnFilter === f ? 'bg-white/20 text-white' : 'bg-gray-200/80 text-gray-600'} px-1.5 py-0.5 rounded-full">${cnt}</span></button>
                             `;
@@ -2224,37 +2224,41 @@ function renderDashReturnsHTML() {
                 ` : `
                     <div class="space-y-4">
                         ${filtered.map(ret => `
-                            <div class="p-4 sm:p-5 rounded-2xl border border-gray-100 bg-gray-50/70 space-y-3">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="px-2.5 py-1 rounded-lg bg-brand-blue text-white text-[11px] font-bold">${escapeHtml(ret.id)}</span>
-                                        <span class="text-xs font-bold text-brand-darkblue">Pesanan ${escapeHtml(ret.order_code)}</span>
-                                        <span class="text-[11px] text-gray-400">${escapeHtml(ret.date)} &bull; ${escapeHtml(ret.time)}</span>
+                            <div class="p-3.5 sm:p-5 rounded-2xl border border-gray-100 bg-gray-50/70 space-y-2.5 sm:space-y-3">
+                                <div class="flex items-start sm:items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                            <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-brand-blue text-white text-[11px] font-bold">${escapeHtml(ret.id)}</span>
+                                            <span class="text-xs font-bold text-brand-darkblue">Pesanan ${escapeHtml(ret.order_code)}</span>
+                                        </div>
+                                        <p class="text-[11px] text-gray-400 mt-1">${escapeHtml(ret.date)} &bull; ${escapeHtml(ret.time)}</p>
                                     </div>
-                                    ${renderReturnStatusBadge(ret.status)}
+                                    <div class="flex-shrink-0">
+                                        ${renderReturnStatusBadge(ret.status)}
+                                    </div>
                                 </div>
 
-                                <div class="flex flex-col md:flex-row gap-4 justify-between">
+                                <div class="flex flex-col md:flex-row gap-3 sm:gap-4 justify-between">
                                     <div class="space-y-1.5 flex-1">
                                         <p class="text-xs font-bold text-gray-800">${escapeHtml(ret.customer_name)} &bull; <span class="text-brand-blue">${escapeHtml(ret.product_name)}</span></p>
                                         <p class="text-xs text-gray-600"><strong>Alasan:</strong> ${escapeHtml(ret.reason)} &bull; <strong>Solusi:</strong> ${escapeHtml(ret.solution)}</p>
-                                        <p class="text-xs text-gray-600 bg-white border border-gray-100 rounded-xl p-3">${escapeHtml(ret.description)}</p>
+                                        <p class="text-xs text-gray-600 bg-white border border-gray-100 rounded-xl p-2.5 sm:p-3">${escapeHtml(ret.description)}</p>
                                     </div>
                                     ${ret.evidence_image ? `
                                         <div class="flex-shrink-0">
                                             <p class="text-[10px] font-semibold text-gray-400 mb-1">Foto Bukti Pembeli:</p>
-                                            <img src="${ret.evidence_image}" alt="Bukti Retur ${escapeHtml(ret.id)}" onclick="previewReturnEvidenceModal('${escapeHtml(ret.id)}')" class="w-24 h-24 rounded-xl object-cover border border-gray-200 bg-white cursor-pointer hover:opacity-90 transition shadow-sm">
+                                            <img src="${ret.evidence_image}" alt="Bukti Retur ${escapeHtml(ret.id)}" onclick="previewReturnEvidenceModal('${escapeHtml(ret.id)}')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-gray-200 bg-white cursor-pointer hover:opacity-90 transition shadow-sm">
                                         </div>
                                     ` : ''}
                                 </div>
 
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2 border-t border-gray-200/70">
-                                    <input id="ret-admin-note-${escapeHtml(ret.id)}" type="text" value="${escapeHtml(ret.admin_note || '')}" placeholder="Tulis balasan / instruksi retur untuk pembeli..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:border-brand-blue focus:outline-none">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <select id="ret-status-select-${escapeHtml(ret.id)}" class="px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-brand-darkblue focus:border-brand-blue focus:outline-none">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 pt-2 border-t border-gray-200/70">
+                                    <input id="ret-admin-note-${escapeHtml(ret.id)}" type="text" value="${escapeHtml(ret.admin_note || '')}" placeholder="Tulis balasan / instruksi retur untuk pembeli..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:border-brand-blue focus:outline-none">
+                                    <div class="flex flex-nowrap items-center gap-2">
+                                        <select id="ret-status-select-${escapeHtml(ret.id)}" class="flex-1 sm:flex-none min-w-0 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-brand-darkblue focus:border-brand-blue focus:outline-none">
                                             ${['Menunggu Konfirmasi', 'Disetujui', 'Barang Diterima Toko', 'Selesai', 'Ditolak'].map(s => `<option value="${s}" ${ret.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                                         </select>
-                                        <button type="button" onclick="saveDashReturnUpdate('${escapeHtml(ret.id)}')" class="px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold transition shadow-sm active:scale-95">Simpan Respon</button>
+                                        <button type="button" onclick="saveDashReturnUpdate('${escapeHtml(ret.id)}')" class="flex-shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-xs font-bold transition shadow-sm active:scale-95">Simpan Respon</button>
                                     </div>
                                 </div>
                             </div>
