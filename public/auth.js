@@ -858,18 +858,18 @@ function renderProfilePanel(isLoading = false) {
     } catch (e) {}
 
     panel.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                <p class="text-xs text-gray-400">Pesanan Saya</p>
-                <p class="text-2xl font-extrabold text-brand-darkblue mt-1">${profileOrders.length}</p>
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                <p class="text-[10px] sm:text-xs text-gray-400 truncate">Pesanan Saya</p>
+                <p class="text-base sm:text-2xl font-extrabold text-brand-darkblue mt-0.5 sm:mt-1">${profileOrders.length}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                <p class="text-xs text-gray-400">Di Keranjang</p>
-                <p class="text-2xl font-extrabold text-brand-blue mt-1">${cartCount} item</p>
+            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                <p class="text-[10px] sm:text-xs text-gray-400 truncate">Di Keranjang</p>
+                <p class="text-base sm:text-2xl font-extrabold text-brand-blue mt-0.5 sm:mt-1">${cartCount} item</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                <p class="text-xs text-gray-400">Status Akun</p>
-                <p class="text-sm font-bold text-green-600 mt-2"><i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(getRoleLabel(currentUser.role))} Aktif</p>
+            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-gray-100 shadow-sm">
+                <p class="text-[10px] sm:text-xs text-gray-400 truncate">Status Akun</p>
+                <p class="text-[11px] sm:text-sm font-bold text-green-600 mt-1 sm:mt-2 truncate"><i class="fa-solid fa-circle-check mr-1"></i>${escapeHtml(getRoleLabel(currentUser.role))}</p>
             </div>
         </div>
 
@@ -914,20 +914,24 @@ function renderProfilePanel(isLoading = false) {
                             ? 'bg-amber-50 text-amber-700'
                             : 'bg-red-50 text-red-600';
                         return `
-                        <div class="p-4 rounded-2xl border border-gray-100 bg-gray-50/70 space-y-2.5">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div>
-                                    <div class="flex items-center gap-2 mb-1">
+                        <div class="rounded-2xl border border-gray-100 bg-gray-50/70 overflow-hidden transition">
+                            <button type="button" onclick="toggleOrderCardDetail('${escapeHtml(o.id)}')" class="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 hover:bg-gray-100/60 transition">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 mb-0.5">
                                         <span class="font-bold text-xs text-brand-darkblue">${escapeHtml(o.id)}</span>
-                                        <span class="text-[11px] text-gray-400">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</span>
+                                        <span class="text-[11px] text-gray-400 truncate">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</span>
                                     </div>
-                                    <p class="text-xs text-gray-700">${escapeHtml(o.itemsSummary)}</p>
+                                    <p class="text-xs text-gray-700 line-clamp-1">${escapeHtml(o.itemsSummary)}</p>
                                 </div>
-                                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${escapeHtml(o.status)}</span>
-                                    <span class="font-extrabold text-sm text-brand-darkblue">${formatRupiah(o.amount)}</span>
+                                <div class="flex items-center gap-2.5 flex-shrink-0">
+                                    <div class="text-right">
+                                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${escapeHtml(o.status)}</span>
+                                        <p class="font-extrabold text-xs sm:text-sm text-brand-darkblue mt-0.5">${formatRupiah(o.amount)}</p>
+                                    </div>
+                                    <i id="order-chevron-${escapeHtml(o.id)}" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
                                 </div>
-                            </div>
+                            </button>
+                            <div id="order-detail-${escapeHtml(o.id)}" class="hidden px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2.5 border-t border-gray-200/70 space-y-2.5">
                             ${(o.status === 'Dikirim' || c) && !isReceived ? `
                                 <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-800 flex items-start gap-2.5">
                                     <i class="fa-solid fa-truck-fast text-indigo-600 mt-0.5 flex-shrink-0"></i>
@@ -962,7 +966,7 @@ function renderProfilePanel(isLoading = false) {
                                         ` : ''}
                                     </div>
                                 </div>
-                            ` : ''}
+                            ` : `<p class="text-[11px] text-gray-500">Status pesanan: <strong>${escapeHtml(o.status)}</strong> &bull; Total ${formatRupiah(o.amount)}</p>`}
                             ${ret ? `
                                 <div class="p-3 rounded-xl bg-white border border-gray-200/80 text-xs space-y-1.5">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -978,12 +982,23 @@ function renderProfilePanel(isLoading = false) {
                                     ${ret.admin_note ? `<p class="text-[11px] text-brand-blue bg-brand-lightblue/60 px-2.5 py-1.5 rounded-lg mt-1"><strong>Respon Toko:</strong> ${escapeHtml(ret.admin_note)}</p>` : ''}
                                 </div>
                             ` : ''}
+                            </div>
                         </div>
                     `; }).join('')}
                 </div>
             `}
         </div>
     `;
+}
+
+function toggleOrderCardDetail(orderId) {
+    const detailEl = document.getElementById(`order-detail-${orderId}`);
+    const chevronEl = document.getElementById(`order-chevron-${orderId}`);
+    if (!detailEl) return;
+    const isHidden = detailEl.classList.toggle('hidden');
+    if (chevronEl) {
+        chevronEl.classList.toggle('rotate-180', !isHidden);
+    }
 }
 
 // ==================== INITIALIZATION ====================
