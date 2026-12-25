@@ -851,7 +851,7 @@ function renderProductGridSkeleton(count = 4) {
     const grid = document.getElementById('products-grid');
     if (!grid) return;
     grid.innerHTML = Array.from({ length: count }).map(() => `
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+        <div class="product-swipe-card bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
             <div class="aspect-square skeleton-shimmer"></div>
             <div class="p-4 sm:p-5 space-y-3">
                 <div class="h-3 w-24 rounded-full skeleton-shimmer"></div>
@@ -957,7 +957,7 @@ function renderProductGrid() {
         const staffMode = isStaffSession();
 
         return `
-            <div class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${index * 45}ms">
+            <div class="product-swipe-card bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col product-card animate-fade-up relative" style="animation-delay: ${index * 45}ms">
                 ${!staffMode ? `
                 <button type="button" onclick="toggleFavorite('${product.id}', event)" aria-label="Simpan ke Favorit" title="${favActive ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-gray-200/80 flex items-center justify-center transition-all hover:scale-110 active:scale-90 z-20 cursor-pointer ${favActive ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}">
                     <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart text-xs sm:text-base pointer-events-none"></i>

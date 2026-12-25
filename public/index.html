@@ -116,23 +116,29 @@
             animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        /* Product Horizontal Swipe Track (Immune to Tailwind calc issues) */
+        /* Mobile: 2-column Shopee-style grid; Desktop (sm+): Horizontal Swipe Track */
         .product-swipe-track {
-            display: flex;
-            gap: 1rem;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            padding: 0.25rem 0.125rem 1rem 0.125rem;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.625rem;
+            padding: 0.25rem 0.125rem 0.75rem 0.125rem;
         }
         .product-swipe-card {
-            flex: 0 0 78%;
             min-width: 0;
-            scroll-snap-align: start;
         }
         @media (min-width: 640px) {
-            .product-swipe-track { gap: 1.25rem; }
-            .product-swipe-card { flex: 0 0 calc(50% - 0.625rem); }
+            .product-swipe-track {
+                display: flex;
+                gap: 1.25rem;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                scroll-behavior: smooth;
+                padding: 0.25rem 0.125rem 1rem 0.125rem;
+            }
+            .product-swipe-card {
+                flex: 0 0 calc(50% - 0.625rem);
+                scroll-snap-align: start;
+            }
         }
         @media (min-width: 1024px) {
             .product-swipe-track { gap: 1.5rem; }
@@ -276,31 +282,42 @@
 
             <!-- ==================== HOME VIEW ==================== -->
             <div id="home-view">
-                <!-- Hero Section (Minimalist Rectangular Banner) -->
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 sm:mt-4">
-                    <section id="hero-banner-section" class="bg-gradient-to-br from-brand-lightblue to-blue-100 overflow-hidden relative min-h-[145px] sm:min-h-[200px] rounded-2xl sm:rounded-3xl shadow-sm flex items-center">
-                        <div id="hero-bg-fader" class="absolute inset-0 overflow-hidden pointer-events-none select-none">
-                            <img src="/images/hero-cart-bg.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center opacity-100 scale-100 transition-all duration-1000 ease-out">
-                            <img src="/images/hero-grocery-blue.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-105 transition-all duration-1000 ease-out">
-                            <img src="/images/hero-grocery-yellow.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-105 transition-all duration-1000 ease-out">
-                        </div>
-                        <div class="absolute inset-0 bg-gradient-to-r from-brand-lightblue/70 via-brand-lightblue/25 to-transparent pointer-events-none z-[1]"></div>
+                <!-- Hero Section (Mobile: Compact Rectangle; Desktop: Original Full Hero) -->
+                <section id="hero-banner-section" class="mx-4 mt-3 rounded-2xl md:mx-0 md:mt-0 md:rounded-none bg-gradient-to-br from-brand-lightblue to-blue-100 overflow-hidden relative min-h-[145px] md:min-h-[430px] flex items-center shadow-sm md:shadow-none">
+                    <div id="hero-bg-fader" class="absolute inset-0 overflow-hidden pointer-events-none select-none">
+                        <img src="/images/hero-cart-bg.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center md:object-right opacity-100 scale-100 transition-all duration-1000 ease-out">
+                        <img src="/images/hero-grocery-blue.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center md:object-right opacity-0 scale-105 transition-all duration-1000 ease-out">
+                        <img src="/images/hero-grocery-yellow.jpg" alt="" aria-hidden="true" class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center md:object-right opacity-0 scale-105 transition-all duration-1000 ease-out">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-brand-lightblue/70 via-brand-lightblue/25 md:from-brand-lightblue/90 md:via-brand-lightblue/55 to-transparent pointer-events-none z-[1]"></div>
+                    <div class="hidden md:block absolute top-0 left-0 w-64 h-64 bg-brand-blue rounded-full mix-blend-multiply filter blur-3xl opacity-10 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    <div class="hidden md:block absolute bottom-0 right-0 w-80 h-80 bg-brand-yellow rounded-full mix-blend-multiply filter blur-3xl opacity-20 transform translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
 
-                        <div class="w-full px-5 sm:px-8 py-6 sm:py-8 relative z-10 flex items-center justify-start">
-                            <button onclick="scrollToProducts()" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold py-2.5 px-5 sm:py-3 sm:px-7 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-xs sm:text-sm">
-                                <i class="fa-solid fa-cart-shopping text-sm"></i>
-                                Mulai Belanja
-                            </button>
+                    <div class="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-6 md:py-24 relative z-10">
+                        <div class="max-w-xl mx-auto md:mx-0 text-left">
+                            <h1 class="hidden md:block text-4xl sm:text-5xl lg:text-6xl font-extrabold text-brand-darkblue leading-tight mb-6">
+                                Belanja Pintar,<br/>
+                                <span class="text-brand-blue">Hati Senang!</span>
+                            </h1>
+                            <p class="hidden md:block text-base sm:text-lg text-gray-600 mb-8 max-w-lg mx-auto md:mx-0">
+                                Temukan ribuan produk pilihan dengan harga terbaik di Five Mart. Dari kebutuhan harian hingga gaya terkini, semua ada di genggamanmu.
+                            </p>
+                            <div class="flex justify-start">
+                                <button onclick="scrollToProducts()" class="bg-brand-yellow hover:bg-brand-yellowHover text-brand-darkblue font-bold py-2.5 px-5 md:py-3.5 md:px-8 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 flex items-center justify-center gap-2 text-xs md:text-base">
+                                    <i class="fa-solid fa-cart-shopping text-sm md:text-base"></i>
+                                    Mulai Belanja
+                                </button>
+                            </div>
                         </div>
+                    </div>
 
-                        <!-- Slide Indicator Dots -->
-                        <div id="hero-bg-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
-                            <button type="button" data-slide-dot="0" aria-label="Slide 1" class="w-6 h-1.5 rounded-full bg-brand-blue transition-all duration-300"></button>
-                            <button type="button" data-slide-dot="1" aria-label="Slide 2" class="w-2 h-1.5 rounded-full bg-brand-blue/35 hover:bg-brand-blue/60 transition-all duration-300"></button>
-                            <button type="button" data-slide-dot="2" aria-label="Slide 3" class="w-2 h-1.5 rounded-full bg-brand-blue/35 hover:bg-brand-blue/60 transition-all duration-300"></button>
-                        </div>
-                    </section>
-                </div>
+                    <!-- Slide Indicator Dots -->
+                    <div id="hero-bg-dots" class="absolute bottom-3 md:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+                        <button type="button" data-slide-dot="0" aria-label="Slide 1" class="w-6 h-1.5 md:h-2 rounded-full bg-brand-blue transition-all duration-300"></button>
+                        <button type="button" data-slide-dot="1" aria-label="Slide 2" class="w-2 h-1.5 md:h-2 rounded-full bg-brand-blue/35 hover:bg-brand-blue/60 transition-all duration-300"></button>
+                        <button type="button" data-slide-dot="2" aria-label="Slide 3" class="w-2 h-1.5 md:h-2 rounded-full bg-brand-blue/35 hover:bg-brand-blue/60 transition-all duration-300"></button>
+                    </div>
+                </section>
 
                 <!-- Category Strip -->
                 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4">
@@ -342,25 +359,31 @@
                     </div>
                 </section>
 
-                <!-- Section Flash Promo, Voucher & Terlaris (Compact & Minimalist) -->
-                <section id="promo-spotlight-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5">
-                    <div class="promo-banner-sheen rounded-2xl sm:rounded-3xl bg-gradient-to-r from-brand-darkblue via-brand-blue to-blue-600 p-4 sm:p-6 text-white shadow-lg border border-blue-400/30 relative overflow-hidden animate-fade-up">
-                        <div class="absolute -right-12 -top-12 w-40 h-40 bg-brand-yellow/20 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-3.5 sm:mb-5">
+                <!-- Section Flash Promo, Voucher & Terlaris (Compact on Mobile, Original on Desktop) -->
+                <section id="promo-spotlight-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-6 sm:mt-2">
+                    <div class="promo-banner-sheen rounded-2xl sm:rounded-3xl bg-gradient-to-r from-brand-darkblue via-brand-blue to-blue-600 p-4 sm:p-7 text-white shadow-xl border border-blue-400/30 relative overflow-hidden animate-fade-up">
+                        <div class="absolute -right-12 -top-12 w-48 h-48 bg-brand-yellow/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4 mb-3.5 sm:mb-6">
                             <div>
-                                <h2 class="text-base sm:text-xl font-extrabold leading-tight">Promo &amp; Produk Terlaris</h2>
-                                <p class="hidden sm:block text-xs text-blue-100 mt-0.5">Klaim voucher untuk potongan langsung di keranjang Anda.</p>
+                                <h2 class="text-base sm:text-2xl font-extrabold leading-tight">
+                                    <span class="sm:hidden">Promo &amp; Produk Terlaris</span>
+                                    <span class="hidden sm:inline">Klaim Potongan Harga &amp; Buru Produk Terlaris</span>
+                                </h2>
+                                <p class="hidden sm:block text-xs sm:text-sm text-blue-100 mt-1">Klik voucher di bawah untuk langsung memotong tagihan di keranjang belanja Anda.</p>
                             </div>
-                            <div class="promo-timer-pulse flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl px-3 py-1.5">
-                                <span class="text-[10px] font-semibold text-blue-100 uppercase tracking-wider">Sisa</span>
-                                <span id="promo-countdown-timer" class="font-extrabold text-xs sm:text-sm text-brand-yellow tracking-wider tabular-nums">03 : 15 : 42</span>
+                            <div class="promo-timer-pulse flex items-center gap-2 sm:gap-3 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2.5">
+                                <span class="text-[10px] sm:text-[11px] font-semibold text-blue-100 uppercase tracking-wider">
+                                    <span class="sm:hidden">Sisa</span>
+                                    <span class="hidden sm:inline">Berakhir dalam</span>
+                                </span>
+                                <span id="promo-countdown-timer" class="font-extrabold text-xs sm:text-lg text-brand-yellow tracking-wider tabular-nums">03 : 15 : 42</span>
                             </div>
                         </div>
 
-                        <!-- Voucher Cards (1-row horizontal scroll on mobile, 3-col on desktop) -->
-                        <div id="promo-vouchers-grid" class="relative z-10 flex overflow-x-auto gap-2.5 pb-1 no-scrollbar snap-x md:grid md:grid-cols-3 md:gap-3.5 md:overflow-visible mb-3 sm:mb-4"></div>
+                        <!-- Voucher Cards (1-row scroll on mobile, 3-col on desktop) -->
+                        <div id="promo-vouchers-grid" class="relative z-10 flex overflow-x-auto gap-2.5 pb-1 no-scrollbar snap-x md:grid md:grid-cols-3 md:gap-3.5 md:overflow-visible mb-3 sm:mb-5"></div>
 
-                        <!-- Spotlight Deals Strip (1-row horizontal scroll on mobile, grid on desktop) -->
+                        <!-- Spotlight Deals Strip (1-row scroll on mobile, grid on desktop) -->
                         <div id="promo-deals-grid" class="relative z-10 flex overflow-x-auto gap-2.5 pb-1 no-scrollbar snap-x sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-3.5 sm:overflow-visible"></div>
                     </div>
                 </section>
@@ -383,12 +406,20 @@
                                     <option value="price-desc">Harga Tertinggi</option>
                                 </select>
                             </div>
+                            <div class="hidden sm:flex items-center gap-1.5">
+                                <button type="button" onclick="scrollProducts(-1)" aria-label="Geser produk ke kiri" class="w-9 h-9 rounded-full bg-white border border-gray-200 hover:border-brand-blue text-gray-600 hover:text-brand-blue flex items-center justify-center shadow-sm transition active:scale-95">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <button type="button" onclick="scrollProducts(1)" aria-label="Geser produk ke kanan" class="w-9 h-9 rounded-full bg-white border border-gray-200 hover:border-brand-blue text-gray-600 hover:text-brand-blue flex items-center justify-center shadow-sm transition active:scale-95">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
                             <button type="button" onclick="resetFilters()" class="hidden sm:inline-block text-brand-blue hover:text-blue-800 font-semibold text-sm">Lihat Semua &rarr;</button>
                         </div>
                     </div>
 
                     <!-- Interactive Spotlight Filter Tabs -->
-                    <div id="spotlight-filter-tabs" class="flex flex-wrap items-center gap-2 mb-5">
+                    <div id="spotlight-filter-tabs" class="flex flex-wrap items-center gap-2 mb-5 sm:mb-6">
                         <button type="button" data-spotlight="all" onclick="setSpotlightFilter('all')" class="spotlight-pill px-4 py-2 rounded-full text-xs font-bold bg-brand-blue text-white shadow-sm transition active:scale-95">
                             Semua Produk
                         </button>
@@ -403,7 +434,7 @@
                         </button>
                     </div>
 
-                    <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5"></div>
+                    <div id="products-grid" class="product-swipe-track no-scrollbar sm:cursor-grab sm:active:cursor-grabbing"></div>
 
                     <div class="mt-8 text-center sm:hidden">
                         <button type="button" onclick="resetFilters()" class="inline-block border-2 border-brand-blue text-brand-blue hover:bg-brand-lightblue font-semibold py-3 px-8 rounded-xl w-full transition">Lihat Semua Produk</button>
